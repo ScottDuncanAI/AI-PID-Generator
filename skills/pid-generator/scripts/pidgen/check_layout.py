@@ -267,7 +267,7 @@ def collect(svg_path):
     sheet = (_num(vb[0]), _num(vb[1]), _num(vb[2]), _num(vb[3]))
 
     placed, texts, pipes, thin, ports = [], [], [], [], []
-    stemless, items, interlocks = [], [], set()
+    stemless, items, interlocks, functions = [], [], set(), []
 
     def walk(node, chain, owner=None, to=None):
         for child in node:
@@ -282,6 +282,12 @@ def collect(svg_path):
                 items.append((child.get("data-equipment-item"),
                               tuple(_num(v) for v in child.get("data-at").split(","))))
             t = child.get("transform")
+            if tag == "rect" and child.get("data-function"):
+                m = _chain(chain + [t])
+                x, y = _num(child.get("x")), _num(child.get("y"))
+                q = [_apply(m, x, y), _apply(m, x + _num(child.get("width")), y + _num(child.get("height")))]
+                functions.append((min(q[0][0], q[1][0]), min(q[0][1], q[1][1]),
+                                  max(q[0][0], q[1][0]), max(q[0][1], q[1][1])))
             sid = child.get("data-symbol")
             full = sid
             if sid and "+" in sid:
@@ -384,6 +390,7 @@ def collect(svg_path):
     collect.stemless = stemless
     collect.items = items
     collect.interlocks = interlocks
+    collect.functions = functions
     return placed, texts, pipes, thin, sheet
 
 
@@ -951,6 +958,26 @@ def find(svg_path, border=20.0):
                 findings.append(f"relief valve upside down at ({(b[0] + b[2]) / 2:.0f},{(b[1] + b[3]) / 2:.0f}) - "
                                 f"its bonnet points down; turn the inlet line so it stands upright or lies on "
                                 f"its side")
+
+    # 17. a function block over a balloon or another symbol. The block is white, so on a square frame (a shared
+    #     display, a PLC or a SIS balloon) it hides the corner it sits on; its letters sit inside it and are
+    #     not checked as labels.
+    for fx0, fy0, fx1, fy1 in getattr(collect, "functions", []):
+        inner = (fx0 + 1, fy0 + 1, fx1 - 1, fy1 - 1)
+        corners = [(inner[0], inner[1]), (inner[2], inner[1]), (inner[2], inner[3]), (inner[0], inner[3])]
+        for p in placed:
+            bx = p["box"]
+            if bx[2] < fx0 or bx[0] > fx1 or bx[3] < fy0 or bx[1] > fy1:
+                continue
+            try:
+                polys = [[_apply(p["m"], x, y) for x, y in pts] for pts in symbols.outline(p["id"])]
+            except Exception:
+                continue
+            if any(inner[0] < x < inner[2] and inner[1] < y < inner[3] for pts in polys for x, y in pts) or \
+                    any(_inside(q, polys) for q in corners):
+                findings.append(f"function block at ({fx0:.0f},{fy0:.0f}) covers part of {_who(p['owner'])} - "
+                                f"set it beside the corner of the balloon, not on it")
+                break
 
     # 13. straddling the edge of the drawing area: the equipment description strip above
     #     it and the notes and title column right of it. A balloon cut by that rule reads

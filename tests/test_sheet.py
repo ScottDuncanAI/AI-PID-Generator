@@ -6,6 +6,7 @@ that check_drawing catches each kind of mismatch between drawing and model.
 """
 
 import json
+import math
 import re
 
 import pytest
@@ -448,3 +449,44 @@ def test_build_names_files_after_a_title_with_danish_letters(tmp_path):
     m.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     cli.build(m, tmp_path / "out", render=False)
     assert (tmp_path / "out" / "Kolevandstank.dexpi.xml").exists()
+
+
+@pytest.mark.parametrize("location, sis", [("field", False), ("dcs", False), ("plc", False), ("dcs", True)])
+def test_a_function_block_meets_a_square_balloon_at_its_corner(tmp_path, location, sis):
+    # The block tucked 6 into the corner of the balloon's box: on a circle that corner is empty, but a square
+    # frame (shared display, PLC, SIS) fills it, and the white block hid the frame's corner (TY-103).
+    d = load(TK101).model_dump(by_alias=True, exclude_none=True)
+    fic = next(i for i in d["instruments"] if i["tag"] == "FIC-201")
+    fic.update(function="f(x)", location=location, sis=sis)
+    model = PidModel.model_validate(d)
+    svg = tmp_path / "sheet.svg"
+    SheetBuilder(model, Profile.load(model.profile)).save(svg)
+    placed = check_layout.collect(str(svg))[0]
+    bx = next(p["box"] for p in placed if p["owner"] == "instrument:FIC-201" and p["id"].startswith("instruments/"))
+    c = ((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2)
+    m = re.search(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*data-function="f\(x\)"',
+                  svg.read_text(encoding="utf-8"))
+    x0, y0 = float(m.group(1)), float(m.group(2))
+    x1, y1 = x0 + float(m.group(3)), y0 + float(m.group(4))
+    near = (min(max(c[0], x0), x1) - c[0], min(max(c[1], y0), y1) - c[1])      # the block's point nearest the centre
+    if location == "field":
+        assert math.hypot(*near) > 26                                          # off the circle
+    else:
+        assert abs(near[0]) >= 26 - 0.01 and abs(near[1]) >= 26 - 0.01        # off the square
+    assert not [f for f in check_layout.find(str(svg))[0] if "function block" in f]
+
+
+def test_layout_check_catches_a_function_block_over_a_balloon(tmp_path):
+    from pidgen import symbols
+
+    def sheet(balloon, at):
+        svg = tmp_path / "fn.svg"
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">'
+                       f'<g transform="translate(185,185)">{symbols.place(balloon)}</g>'
+                       f'<rect x="{at}" y="{at}" width="20" height="20" fill="#ffffff" stroke="#000" '
+                       'data-function="f(x)"/></svg>', encoding="utf-8")
+        return [f for f in check_layout.find(str(svg))[0] if "function block" in f]
+
+    assert sheet("instruments/bubble-dcs", 170)            # over the corner of the square frame
+    assert not sheet("instruments/bubble-dcs", 165)        # meeting it corner to corner
+    assert not sheet("instruments/bubble-field", 170)      # in the empty corner beside a circle

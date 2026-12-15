@@ -39,6 +39,8 @@ BALLOON_R = 26.0
 DIAMOND = {"instruments/bubble-sis": 15.0, "instruments/bubble-plc": 18.0}
 #: Height of a capital or a digit, as a share of the font size.
 CAP = 0.72
+#: Balloons framed by a square that reaches the corners of their BALLOON_R box (shared display, PLC, SIS).
+SQUARE_FRAMED = {"instruments/bubble-dcs", "instruments/bubble-plc", "instruments/bubble-sis"}
 #: Spacing of signals landing side by side on one actuator or machine: more than check_layout's LINE_GAP.
 SIGNAL_SPREAD = 16.0
 NOZZLE_STUB = 34.0
@@ -1904,14 +1906,17 @@ class SheetBuilder:
     def _function_blocks(self):
         """The ISA-5.1 function block of a computing relay: a small square on a corner of the balloon holding
         the symbol (<, >, x). It takes the upper left unless a signal passes there, then the first corner no
-        signal touches (the upper right only when there are no alarm letters on it)."""
+        signal touches (the upper right only when there are no alarm letters on it). On a circle it tucks
+        into the empty corner of the balloon's box; a square frame fills that corner, so there the block
+        meets the frame corner to corner instead of hiding it."""
         for inst, c in self.functions:
             fw = max(20.0, text_width(inst.function, 12, True) + 8)
-            corners = [(c[0] - BALLOON_R - fw + 6, c[1] - BALLOON_R - 14),
-                       (c[0] - BALLOON_R - fw + 6, c[1] + BALLOON_R - 6),
-                       (c[0] + BALLOON_R - 6, c[1] + BALLOON_R - 6)]
+            o = 0.0 if balloon_for(inst) in SQUARE_FRAMED else 6.0
+            corners = [(c[0] - BALLOON_R - fw + o, c[1] - BALLOON_R - 20 + o),
+                       (c[0] - BALLOON_R - fw + o, c[1] + BALLOON_R - o),
+                       (c[0] + BALLOON_R - o, c[1] + BALLOON_R - o)]
             if not inst.alarms:
-                corners.insert(1, (c[0] + BALLOON_R - 6, c[1] - BALLOON_R - 14))
+                corners.insert(1, (c[0] + BALLOON_R - o, c[1] - BALLOON_R - 20 + o))
 
             def clear(fx, fy, m=6.0):
                 box = (fx - m, fy - m, fx + fw + m, fy + 20 + m)

@@ -563,8 +563,8 @@
 <g data-interlock-signal="I-504" data-from="I-504" data-to="XV-549C">
 <path d="M 1514,850 L 1886,850 L 1886,1074 L 1868,1074" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
-<rect x="1960.0" y="860.0" width="20.0" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" data-function="&lt;"/><text x="1970.0" y="875.0" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">&lt;</text>
-<rect x="2293.0" y="1070.0" width="20.0" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" data-function="&gt;"/><text x="2303.0" y="1085.0" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">&gt;</text>
+<rect x="1954.0" y="926.0" width="20.0" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" data-function="&lt;"/><text x="1964.0" y="941.0" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">&lt;</text>
+<rect x="2299.0" y="1064.0" width="20.0" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" data-function="&gt;"/><text x="2309.0" y="1079.0" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">&gt;</text>
 <text x="700.0" y="1774.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="K-504" data-owner="572.727,1460,827.273,1740">K-504</text>
 <text x="2180.0" y="2009.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="ST-504" data-owner="2225,1425,2375,1975">ST-504</text>
 <g data-furniture="equipment-strip">
