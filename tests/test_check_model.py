@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from conftest import EXAMPLES, SCRIPTS
+from conftest import EXAMPLES, SCRIPTS, three_way_mixing
 from pidgen.check_model import basis_register
 from pidgen.model import PidModel, load
 from pidgen.rules import run
@@ -104,6 +104,8 @@ MUTATIONS = {
     "duplicate line number": ("LIN-03", lambda d: line(d, "1003").update(seq="1002")),
     "line to missing equipment": ("LIN-02", lambda d: line(d, "1003").update(to="P-101C:suction")),
     "line to missing tee": ("LIN-02", lambda d: line(d, "1003").update({"from": "tee:T99"})),
+    "three-way valve with nothing on port C": (
+        "LIN-02", lambda d: find(line(d, "1005")["items"], is_("control_valve")).update(type="three-way")),
     "unknown piping class": ("LIN-01", lambda d: line(d, "1001").update(spec="ZZZ")),
     # structure
     "undefined fluid": ("MODEL", lambda d: line(d, "1001").update(fluid="XYZ")),
@@ -118,6 +120,10 @@ def test_seeded_error_is_caught(name):
     mutate(d)
     got = {f.rule for f in findings(d)}
     assert rule_id in got, f"{name}: expected {rule_id}, got {sorted(got) or 'nothing'}"
+
+
+def test_a_line_on_port_c_completes_a_three_way_valve():
+    assert "LIN-02" not in {f.rule for f in run(three_way_mixing())}
 
 
 def test_basis_silences_only_its_own_rule():

@@ -47,7 +47,7 @@ class _Net:
         for ln in model.lines:
             chain = [self._node(ln.from_)]
             for it in ln.items:
-                if it.kind == "tee" and it.id:
+                if (it.kind == "tee" or it.three_way) and it.id:
                     chain.append(f"tee:{it.id}")
                 elif it.tag and it.kind in ("tap", "thermowell", "flow_element"):
                     chain.append(f"tap:{it.tag}")

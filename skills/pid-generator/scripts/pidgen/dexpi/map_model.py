@@ -131,6 +131,8 @@ class Mapper:
         self.nozzles: dict[tuple[str, str], Obj] = {}
         self.equipment: dict[str, Obj] = {}
         self.tees: dict[str, Obj] = {}
+        #: three-way valves by id: a line on 'tee:<id>' joins the valve itself, at its third port
+        self.three_way = {it.id: it for ln in model.lines for it in ln.items if it.three_way and it.id}
         self.systems: dict[str, Obj] = {}
         self.pipe_conns: dict[tuple[str, str], Obj] = {}      # (connector id, which) -> connector
         self.items_by_tag: dict[str, tuple[Obj, Obj]] = {}     # tag -> (item, its segment)
@@ -247,6 +249,8 @@ class Mapper:
             if it.id:
                 self.tees[it.id] = o
             return o
+        if it.three_way and it.id in self.tees:
+            return self.tees[it.id]
         if k == "valve":
             simple = BODIES.get(t, "OperatedValve")
         elif k == "control_valve":
@@ -273,6 +277,10 @@ class Mapper:
             o.set(prop, name)
         if it.size and simple == "PipeReducer":
             o.set("PipingComponentNumber", f'to {it.size:g}"')
+        if it.three_way:
+            o.set("NumberOfPorts", EnumValue("Plant/Enumerations.NumberOfPortsClassification.ThreePortValve"))
+            if it.id:
+                self.tees[it.id] = o
         if it.position:
             self.note("valve_position", f"{label} ({it.position})")
         if it.set_pressure_barg is not None:
@@ -311,6 +319,8 @@ class Mapper:
         ep = ln.from_ if which == "from" else ln.to
         kind, _, rest = ep.partition(":")
         if kind == "tee":
+            if rest in self.three_way:
+                return self._item_obj(self.three_way[rest], rest)
             if rest not in self.tees:
                 self.tees[rest] = self.obj("PipeTee", rest)
             return self.tees[rest]

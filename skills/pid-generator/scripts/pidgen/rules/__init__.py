@@ -67,7 +67,8 @@ class Context:
         self.tees: dict[str, tuple[Line, int]] = {}
         for ln in self.lines:
             for i, it in enumerate(ln.items):
-                if it.kind == "tee" and it.id:
+                # A three-way valve's port C takes a line the way a tee does.
+                if (it.kind == "tee" or it.three_way) and it.id:
                     self.tees.setdefault(it.id, (ln, i))
         self.item_tags: dict[str, Item] = {}
         for it, *_ in self.all_items():

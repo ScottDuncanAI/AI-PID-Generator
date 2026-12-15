@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from conftest import EXAMPLES
+from conftest import EXAMPLES, three_way_mixing
 from pidgen import check_drawing, check_layout, cli, furniture
 from pidgen.model import load
 from pidgen.profile import Profile
@@ -170,6 +170,26 @@ def test_segment_crossing():
     assert _seg_cross((0, 0), (10, 0), (5, -5), (5, 5)) == (5, 0)
     assert _seg_cross((0, 0), (10, 0), (10, -5), (10, 5)) is None   # at an end: a tee, not a crossing
     assert _seg_cross((0, 0), (10, 0), (0, 1), (10, 1)) is None     # parallel
+
+
+def test_a_line_ends_on_the_third_port_of_a_three_way_valve(tmp_path):
+    # Port C used to be drawn open: no line could reach it, so a mixing line ended on a tee after the valve.
+    model = three_way_mixing()
+    profile = Profile.load(model.profile)
+    svg = tmp_path / "sheet.svg"
+    SheetBuilder(model, profile).save(svg)
+    text = svg.read_text(encoding="utf-8")
+    valve = re.search(r'data-at="([-\d.]+),([-\d.]+)" data-tag="FV-201" data-port-c="([-\d.]+),([-\d.]+)"', text)
+    assert valve, "FV-201 is drawn with no port C"
+    x, y, cx, cy = (float(v) for v in valve.groups())
+    end = re.search(r'<g data-line="2002" data-role="pipe"[^>]*data-end="([^"]+)"', text).group(1)
+    assert end == f"{cx:.1f},{cy:.1f}"
+    assert cx == x and cy > y   # below the run, away from the actuator above it
+    assert check_drawing.check(model, svg, profile) == []
+    assert check_layout.find(str(svg))[0] == []
+    # and a line that misses port C is caught
+    moved = _tamper(svg, tmp_path, f'data-end="{end}"', f'data-end="{cx + 40:.1f},{cy:.1f}"')
+    assert "DRW-02" in _codes(model, moved, profile)
 
 
 def test_null_layout_coordinate_lines_up_with_the_other_end(built):

@@ -234,6 +234,7 @@ class SheetBuilder:
         self.eq_outline: dict[str, list] = {}
         self.eq_signal: dict[str, "symbols.Port"] = {}
         self.tees: dict[str, tuple] = {}                           # id -> (point, f, n)
+        self.port_c: dict[str, str] = {}                           # three-way valve id -> the way port C faces
         self.balloons: dict[str, dict] = {}                        # tag -> ports
         self.sig_dirs: dict[str, dict] = {}                        # tag -> {"in": dirs, "out": dirs} of signals drawn
         self.label_boxes: list[tuple] = []                         # item tags and notes, for signal routing
@@ -441,6 +442,9 @@ class SheetBuilder:
             if tid not in self.tees:
                 return None
             P, f, n = self.tees[tid]
+            if tid in self.port_c:
+                # A three-way valve's port C faces one way only: away from its actuator.
+                return symbols.Port(P[0], P[1], self.port_c[tid], "tee")
             if which == "from":
                 if lay.start_dir:
                     dr = lay.start_dir
@@ -500,7 +504,8 @@ class SheetBuilder:
             self.placed[ln.seq] = []
             return True
         psv_i = next((i for i, it in enumerate(ln.items) if it.kind == "psv"), None)
-        if kf == kt == "tee" and self.tees[ln.from_[4:]][1] == self.tees[ln.to[4:]][1] and lay.via == []:
+        if kf == kt == "tee" and self.tees[ln.from_[4:]][1] == self.tees[ln.to[4:]][1] and lay.via == [] \
+                and not {ln.from_[4:], ln.to[4:]} & set(self.port_c):
             # A bypass: out, along, and back, on the side the parent's actuators are not on.
             P1, f, n = self.tees[ln.from_[4:]]
             P2 = self.tees[ln.to[4:]][0]
@@ -518,6 +523,16 @@ class SheetBuilder:
         for pl in self.placed[ln.seq]:
             if pl.item.kind == "tee" and pl.item.id:
                 self.tees[pl.item.id] = (pl.point, pl.f, pl.n)
+            elif pl.item.three_way and pl.item.id:
+                # A line ending at 'tee:<id>' of a three-way valve ends on its port C, drawn as _draw_inline
+                # places the body: ports A and B on the run, port C on the side away from the actuator.
+                body = symbol_for(pl.item)[0]
+                i, o = _through(body)
+                xf = _xf_for((1.0, 0.0), (0.0, -1.0), pl.f, pl.n, ((i[0] + o[0]) / 2, (i[1] + o[1]) / 2), pl.point)
+                P = xf(symbols.anchor(body, "port-c"))
+                pl.ports["C"] = P
+                self.tees[pl.item.id] = (P, pl.f, pl.n)
+                self.port_c[pl.item.id] = _dir_of((P[0] - pl.point[0], P[1] - pl.point[1]))
         return True
 
     def _psv_legs(self, ln, a, b, psv_i):
@@ -930,6 +945,8 @@ class SheetBuilder:
                      f'data-s="{pl.s:.1f}" data-leg="{pl.leg}" data-at="{pl.point[0]:.1f},{pl.point[1]:.1f}"')
             if pl.item.tag:
                 attrs += f' data-tag="{esc(pl.item.tag)}"'
+            if "C" in pl.ports:
+                attrs += f' data-port-c="{pl.ports["C"][0]:.1f},{pl.ports["C"][1]:.1f}"'
             self.d.add(f"<g {attrs}>")
             if pl.item.kind == "psv":
                 self._draw_psv(pl, ln)

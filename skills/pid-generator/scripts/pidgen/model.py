@@ -22,7 +22,8 @@ Line endpoints:
 
 =================  ===========================================================
 ``"V-101:N2"``      nozzle ``N2`` of equipment ``V-101``
-``"tee:T3"``        the tee item with id ``T3`` on another line (a branch)
+``"tee:T3"``        the tee item with id ``T3`` on another line (a branch), or the
+                    third port (C) of the three-way valve with id ``T3``
 ``"bl:..."``        battery limit, with the far end described
 ``"utility:LPS"``   a utility header
 ``"open:..."``      an open end: atmosphere, a drain hub, a funnel
@@ -144,7 +145,9 @@ class Fluid(_M):
 
 class Item(_M):
     kind: ItemKind
-    id: Optional[str] = Field(None, description="Needed for tees, which other lines connect to")
+    id: Optional[str] = Field(None, description="Needed for tees and three-way valves, which other lines connect "
+                                                "to: a line ending at 'tee:<id>' of a three-way valve is on its "
+                                                "third port (C)")
     tag: Optional[str] = Field(None, description="ISA tag for instrumented items: FV-101, PSV-101, FE-201, RO-101")
     type: Optional[str] = Field(
         None,
@@ -175,6 +178,11 @@ class Item(_M):
     @property
     def in_path(self) -> bool:
         return self.kind not in SIDE_KINDS and self.role not in SIDE_ROLES
+
+    @property
+    def three_way(self) -> bool:
+        """A three-way valve: ports A and B on its line, and port C for a line of its own (mixing or diverting)."""
+        return self.kind in ("valve", "control_valve") and self.type == "three-way"
 
 
 class Nozzle(_M):
