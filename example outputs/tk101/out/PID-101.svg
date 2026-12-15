@@ -671,8 +671,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1433.0" y="1130.4" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSHH</text>
-<text x="1433.0" y="1148.4" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">103</text>
+<text x="1433.0" y="1134.7" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSHH</text>
+<text x="1433.0" y="1142.6" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">103</text>
 </g>
 </g>
 <g data-equipment-item="TK-101:N14" data-item="0" data-kind="tap" data-tag="LSLL-104" data-at="1329.0,1283.0">
@@ -687,8 +687,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1433.0" y="1280.0" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
-<text x="1433.0" y="1298.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">104</text>
+<text x="1433.0" y="1284.3" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
+<text x="1433.0" y="1292.3" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">104</text>
 </g>
 </g>
 <g data-equipment-item="TK-101:N15" data-item="0" data-kind="tap" data-tag="LG-105" data-at="1086.0,1441.3">

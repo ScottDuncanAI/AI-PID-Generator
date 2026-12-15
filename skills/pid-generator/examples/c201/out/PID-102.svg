@@ -741,8 +741,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="990.9" y="1464.3" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
-<text x="990.9" y="1482.3" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">209</text>
+<text x="990.9" y="1468.5" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
+<text x="990.9" y="1476.5" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">209</text>
 </g>
 </g>
 <g data-equipment-item="V-202:N1" data-item="0" data-kind="valve" data-at="894.5,1143.1">

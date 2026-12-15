@@ -296,8 +296,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1543.4" y="473.0" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PSHH</text>
-<text x="1543.4" y="491.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">528</text>
+<text x="1543.4" y="477.3" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PSHH</text>
+<text x="1543.4" y="485.3" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">528</text>
 </g>
 </g>
 <g data-line="5301" data-item="1" data-kind="flow_element" data-s="940.0" data-leg="0" data-at="1693.4,580.0" data-tag="FE-522">
@@ -661,8 +661,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1709.8" y="1232.8" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
-<text x="1709.8" y="1250.8" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">525</text>
+<text x="1709.8" y="1237.0" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
+<text x="1709.8" y="1245.0" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">525</text>
 </g>
 </g>
 <g data-equipment-item="B-503:N11" data-item="0" data-kind="tap" data-tag="BSL-533" data-at="832.4,1386.3">
@@ -673,8 +673,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="754.4" y="1383.3" font-size="14.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">BSL</text>
-<text x="754.4" y="1401.3" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">533</text>
+<text x="754.4" y="1386.0" font-size="9.9" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">BSL</text>
+<text x="754.4" y="1394.6" font-size="9.9" fill="#000000" text-anchor="middle" data-inside="1">533</text>
 </g>
 </g>
 <g data-equipment-item="B-503:N9" data-item="0" data-kind="valve" data-at="1276.9,1756.7">
@@ -737,8 +737,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="161.4" y="1267.2" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
-<text x="161.4" y="1285.2" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">526</text>
+<text x="161.4" y="1271.5" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
+<text x="161.4" y="1279.5" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">526</text>
 </g>
 </g>
 <g data-equipment-item="V-503:top" data-item="0" data-kind="valve" data-at="366.6,1024.8">

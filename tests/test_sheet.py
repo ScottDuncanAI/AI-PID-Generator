@@ -207,6 +207,40 @@ def test_a_second_tap_on_a_nozzle_runs_its_lead_or_says_why_not(tag, drawn):
     assert any(f"second tap of {tag}" in x for x in b.issues) != drawn
 
 
+#: Rough Helvetica/Arial advance widths, in em, for the text in a balloon: bold capitals, regular digits.
+_EM_BOLD = {"I": 0.28, "M": 0.83, "W": 0.94, "O": 0.78, "G": 0.78, "Q": 0.78}
+_EM = {c: 0.56 for c in "0123456789"} | {"-": 0.33}
+
+
+@pytest.mark.parametrize("plc", [False, True])
+def test_the_tag_in_a_sis_or_plc_balloon_stays_inside_its_diamond(plc):
+    # The SIS diamond sits inside the inner of two squares, and four-letter tags such as LSHH ran across its
+    # sides ("PSHH" read as "PSHN" on B-503). The number line was never fitted at all.
+    d = load(TK101).model_dump(by_alias=True, exclude_none=True)
+    for inst in d["instruments"]:
+        if inst["tag"] in ("LSHH-103", "LSLL-104") and plc:
+            inst["sis"], inst["location"] = False, "plc"
+    model = PidModel.model_validate(d)
+    text = SheetBuilder(model, Profile.load(model.profile)).build()
+    half = {"bubble-sis": 15.0, "bubble-plc": 18.0}
+    found = 0
+    for m in re.finditer(r'<g data-instrument="(LS..-10.)" data-at="([\d.]+),([\d.]+)"[^>]*>\s*<g transform="translate'
+                         r'\([^)]*\) scale\(([\d.]+)\)" data-symbol="instruments/(bubble-\w+)"', text):
+        tag, cx, cy, s = m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4))
+        assert m.group(5) == ("bubble-plc" if plc else "bubble-sis")
+        reach = half[m.group(5)] * s - 0.75 * s - 1.0      # to the inside of the diamond's stroke, 1 clear
+        lines = re.findall(r'<text x="[\d.]+" y="([\d.]+)" font-size="([\d.]+)"( font-weight="bold")?[^>]*'
+                           r'data-inside="1">([^<]*)</text>', text[m.end():m.end() + 800])[:2]
+        assert [t for *_, t in lines] == tag.split("-")
+        for y, size, bold, t in lines:
+            y, size = float(y) - cy, float(size)
+            w = sum((_EM_BOLD.get(c, 0.72) if bold else _EM.get(c, 0.67)) for c in t) * size
+            assert w / 2 + max(abs(y), abs(y - 0.72 * size)) <= reach, (tag, t, size)
+            assert size >= 7.0, (tag, t, size)
+        found += 1
+    assert found == 2
+
+
 def _bonnets(text):
     """Where the bonnet of each relief valve on the sheet points, as a unit vector: the symbol's 'up'."""
     found = {}

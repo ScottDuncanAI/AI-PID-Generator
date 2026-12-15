@@ -418,8 +418,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1405.2" y="961.9" font-size="14.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PT</text>
-<text x="1405.2" y="979.9" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">214</text>
+<text x="1405.2" y="962.6" font-size="11.1" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PT</text>
+<text x="1405.2" y="972.1" font-size="11.1" fill="#000000" text-anchor="middle" data-inside="1">214</text>
 </g>
 </g>
 <g data-equipment-item="C-201:N5" data-item="0" data-kind="valve" data-at="1589.5,832.2">

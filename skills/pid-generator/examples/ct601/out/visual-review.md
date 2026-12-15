@@ -31,7 +31,7 @@ hash: 4b6de3f818701e56
 verdict: clean
 
 ## PID-601-B6-A4.png
-hash: 278e25879777b10b
+hash: a4875f3c125602c8
 verdict: clean
 
 ## PID-601-B4-A2.png

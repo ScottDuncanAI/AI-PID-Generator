@@ -547,8 +547,8 @@
 <g transform="translate(1089.78,1531.18) scale(1.44444)" data-symbol="instruments/bubble-plc"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.5"><rect xmlns="http://www.w3.org/2000/svg" x="1" y="1" width="36" height="36" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M1,19 L19,1 L37,19 L19,37 Z" fill="none" />
 </g></g>
-<text x="1117.2" y="1555.6" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
-<text x="1117.2" y="1573.6" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">611</text>
+<text x="1117.2" y="1560.4" font-size="11.2" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
+<text x="1117.2" y="1570.0" font-size="11.2" fill="#000000" text-anchor="middle" data-inside="1">611</text>
 </g>
 </g>
 <g data-instrument="LIC-610" data-at="560.0,1520.0">

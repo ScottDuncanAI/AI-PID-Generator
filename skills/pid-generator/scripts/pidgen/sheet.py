@@ -33,6 +33,11 @@ VEC = {"left": (-1.0, 0.0), "right": (1.0, 0.0), "up": (0.0, -1.0), "down": (0.0
 OPP = {"left": "right", "right": "left", "up": "down", "down": "up"}
 
 BALLOON_R = 26.0
+#: Half the diagonal of the diamond inside a balloon, in symbol units: the SIS diamond sits inside the inner
+#: of its two squares, the PLC diamond reaches the square.
+DIAMOND = {"instruments/bubble-sis": 15.0, "instruments/bubble-plc": 18.0}
+#: Height of a capital or a digit, as a share of the font size.
+CAP = 0.72
 NOZZLE_STUB = 34.0
 CORNER_MARGIN = 40.0
 END_MARGIN = 44.0
@@ -1448,12 +1453,25 @@ class SheetBuilder:
         extra = f' data-tap="{esc(data_tap)}"' if data_tap else ""
         self.d.add(f'<g data-instrument="{esc(inst.tag)}" data-at="{center[0]:.1f},{center[1]:.1f}"{extra}>')
         self.d.add(symbols.place(sid, at=at, scale=s))
-        # A diamond inside the circle (SIS) or the square (PLC) leaves less width for the letters.
-        room = 1.15 * BALLOON_R if inst.sis or inst.location == "plc" else 1.55 * BALLOON_R
-        fs = min(14.0, 14.0 * room / max(1e-6, text_width(top, 14, True)))
-        self.d.add(f'<text x="{center[0]:.1f}" y="{center[1] - 3:.1f}" font-size="{fs:.1f}" font-weight="bold" fill="{INK}" '
+        half = DIAMOND.get(sid)
+        if half:
+            # A diamond (SIS or PLC) narrows towards its corners, so a line of text is only as wide as the
+            # diamond at its outer edge. Both lines take the largest size at which the corners of each stay
+            # clear of the diamond's sides, the wider line set nearer the centre (or on it, when the other
+            # is short). Widths per unit size; text_width is an average and capitals run wider.
+            reach, gap = half * s - 3.5, 1.5
+            k1, k2 = text_width(top, 1.2, True), text_width(bot, 1.2, False)
+            f = min((reach - gap / 2) / ((k1 + k2) / 4 + CAP), reach / ((k1 + CAP) / 2), reach / ((k2 + CAP) / 2))
+            y0 = min(CAP * f / 2, max(-gap - CAP * f / 2, (k1 - k2) * f / 4 - gap / 2))   # baseline of the letters
+            fs, fs2 = min(14.0, f), min(12.5, f)
+            y1, y2 = center[1] + y0, center[1] + y0 + gap + CAP * fs2
+        else:
+            room = 1.55 * BALLOON_R
+            fs = min(14.0, 14.0 * room / max(1e-6, text_width(top, 14, True)))
+            fs2, y1, y2 = 12.5, center[1] - 3, center[1] + 15
+        self.d.add(f'<text x="{center[0]:.1f}" y="{y1:.1f}" font-size="{fs:.1f}" font-weight="bold" fill="{INK}" '
                    f'text-anchor="middle" data-inside="1">{esc(top)}</text>')
-        self.d.add(f'<text x="{center[0]:.1f}" y="{center[1] + 15:.1f}" font-size="12.5" fill="{INK}" '
+        self.d.add(f'<text x="{center[0]:.1f}" y="{y2:.1f}" font-size="{fs2:.1f}" fill="{INK}" '
                    f'text-anchor="middle" data-inside="1">{esc(bot)}</text>')
         if inst.function:
             # ISA-5.1 function block, drawn once the signals are in (see _function_blocks).

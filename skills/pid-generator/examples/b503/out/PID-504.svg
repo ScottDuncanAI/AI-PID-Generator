@@ -136,8 +136,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1480.0" y="1219.0" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">FSLL</text>
-<text x="1480.0" y="1237.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">550</text>
+<text x="1480.0" y="1223.3" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">FSLL</text>
+<text x="1480.0" y="1231.3" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">550</text>
 </g>
 </g>
 <g data-line="5402" data-item="2" data-kind="tap" data-s="1460.0" data-leg="0" data-at="2000.0,1300.0" data-tag="FT-540">
@@ -219,8 +219,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1201.1" y="801.0" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PSLL</text>
-<text x="1201.1" y="819.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">545</text>
+<text x="1201.1" y="805.3" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PSLL</text>
+<text x="1201.1" y="813.3" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">545</text>
 </g>
 </g>
 <g data-line="5403" data-item="8" data-kind="tap" data-s="1120.0" data-leg="0" data-at="1320.0,700.0" data-tag="PSHH-546">
@@ -235,8 +235,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1320.0" y="801.0" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PSHH</text>
-<text x="1320.0" y="819.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">546</text>
+<text x="1320.0" y="805.3" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">PSHH</text>
+<text x="1320.0" y="813.3" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">546</text>
 </g>
 </g>
 <g data-line="5403" data-item="9" data-kind="control_valve" data-s="1380.0" data-leg="0" data-at="1580.0,700.0" data-tag="XV-547A">
@@ -441,8 +441,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1580.0" y="607.0" font-size="14.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">ZSC</text>
-<text x="1580.0" y="625.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">547A</text>
+<text x="1580.0" y="608.2" font-size="9.1" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">ZSC</text>
+<text x="1580.0" y="616.2" font-size="9.1" fill="#000000" text-anchor="middle" data-inside="1">547A</text>
 </g>
 <g data-mount="ZSC-547A"><line x1="1580.0" y1="636.0" x2="1580.0" y2="686.0" stroke="#000000" stroke-width="1.2"/></g>
 <g data-instrument="ZSC-547B" data-at="1980.0,610.0">
@@ -450,8 +450,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1980.0" y="607.0" font-size="14.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">ZSC</text>
-<text x="1980.0" y="625.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">547B</text>
+<text x="1980.0" y="608.2" font-size="9.1" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">ZSC</text>
+<text x="1980.0" y="616.2" font-size="9.1" fill="#000000" text-anchor="middle" data-inside="1">547B</text>
 </g>
 <g data-mount="ZSC-547B"><line x1="1980.0" y1="636.0" x2="1980.0" y2="686.0" stroke="#000000" stroke-width="1.2"/></g>
 <g data-connector="PIC-532&gt;PY-532:from" data-kind="signal" data-at="1580.0,900.0" data-partner="P&amp;ID-503" data-partner-zone="D3"><g transform="matrix(1,0,0,1,1544.00,888.00)"><g transform="translate(0,0)" data-symbol="sheet/offpage-signal"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.2"><path xmlns="http://www.w3.org/2000/svg" d="M4,4 L56,4 L68,12 L56,20 L4,20 Z" class="pid-bg" fill="#ffffff" />

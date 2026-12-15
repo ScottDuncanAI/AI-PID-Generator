@@ -578,8 +578,8 @@
   <rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="30" height="30" stroke-width="1" />
   <path xmlns="http://www.w3.org/2000/svg" d="M4,19 L19,4 L34,19 L19,34 Z" />
 </g></g>
-<text x="1581.5" y="943.0" font-size="12.5" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
-<text x="1581.5" y="961.0" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">211</text>
+<text x="1581.5" y="947.2" font-size="9.0" font-weight="bold" fill="#000000" text-anchor="middle" data-inside="1">LSLL</text>
+<text x="1581.5" y="955.2" font-size="9.0" fill="#000000" text-anchor="middle" data-inside="1">211</text>
 </g>
 </g>
 <g data-equipment-item="E-203:N5" data-item="0" data-kind="tap" data-tag="LG-212" data-at="1271.4,777.3">
