@@ -15,25 +15,25 @@ Open every close-up below at full size and look for each of these:
 Then set its `verdict:` to `clean`, or to `defects:` and what is wrong. Fix defects in the model and build again; a close-up that changes goes back to `pending`. `python -m pidgen signoff <out>` must pass before the set is delivered.
 
 ## PID-101-D8-C6.png
-hash: 7b4f9c94a012dd2f
+hash: 7b8648432161e76f
 verdict: clean
 
 ## PID-101-D6-C4.png
-hash: ace6150885821fee
+hash: e614232e991a6917
 verdict: clean
 
 ## PID-101-D4-C2.png
-hash: 0974ce29e4fcc488
+hash: 99481a7a681b61b1
 verdict: clean
 
 ## PID-101-B8-A6.png
-hash: 6d875dc9de1f4af4
+hash: c6a65fe9e7091351
 verdict: clean
 
 ## PID-101-B6-A4.png
-hash: 25c51ee0e96bd16f
+hash: 2dbc78cf7a7ef660
 verdict: clean
 
 ## PID-101-B4-A2.png
-hash: dcf123c40300d2b3
+hash: 8e622ff5d25c9870
 verdict: clean

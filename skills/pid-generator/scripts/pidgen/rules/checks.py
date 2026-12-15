@@ -125,6 +125,19 @@ def line_ends(ctx: Context):
     for (tag, noz), n in used.items():
         if n > 1:
             yield f"nozzle {noz} has {n} lines; use one line and a tee", tag, ()
+    # A three-way valve's third port is a line end too: open, it is a connection nobody has designed.
+    on_port = Counter(ctx.endpoint(ep)[1] for ln in ctx.lines for ep in (ln.from_, ln.to)
+                      if ctx.endpoint(ep)[0] == "tee")
+    for ln in ctx.lines:
+        for i, it in enumerate(ln.items):
+            if not (it.three_way and it.in_path):
+                continue
+            n = on_port[it.id] if it.id else 0
+            if n == 0:
+                yield ("three-way valve has nothing on its third port (C); give it an id and start or end the "
+                       "mixing or diverting line at tee:<id>", ctx.where(ln, it, i), (it, ln))
+            elif n > 1:
+                yield f"port C of {it.id} has {n} lines; use one line and a tee", ctx.where(ln, it, i), (it, ln)
 
 
 @rule("LIN-03")

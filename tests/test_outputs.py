@@ -10,7 +10,7 @@ import re
 import pytest
 from lxml import etree
 
-from conftest import EXAMPLES
+from conftest import EXAMPLES, three_way_mixing
 from pidgen import cli, lists, pdf, sheets
 from pidgen.dexpi import map_model
 from pidgen.model import load
@@ -87,6 +87,18 @@ def test_dexpi_records_fail_action_for_control_valves(c201_export):
     fails = [d for d in root.iter("Data") if d.get("property") == "FailAction"]
     refs = {d.find("DataReference").get("data").rsplit(".", 1)[1] for d in fails}
     assert {"FailClose", "FailOpen"} <= refs
+
+
+def test_dexpi_joins_a_line_to_the_third_port_of_a_three_way_valve():
+    model = three_way_mixing()
+    ex = map_model.export(model, Profile.load(model.profile))
+    assert ex.validation.ok, ex.report()
+    valve = next(o for o in _objects(ex.xml, "OperatedValve") if _data(o, "PipingComponentName") == "FV-201")
+    assert len(valve.find("Components[@property='Nodes']")) == 3     # ports A, B and C
+    assert valve.find("Data[@property='NumberOfPorts']/DataReference").get("data").endswith(".ThreePortValve")
+    bypass = next(o for o in _objects(ex.xml, "PipingNetworkSegment") if _data(o, "SegmentNumber") == "2002-1")
+    targets = {r.get("objects") for r in bypass.iter("References") if r.get("property") == "TargetItem"}
+    assert f"#{valve.get('id')}" in targets
 
 
 def test_dexpi_lists_what_it_cannot_carry(c201_export):

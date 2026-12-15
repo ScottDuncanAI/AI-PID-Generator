@@ -19,10 +19,13 @@ Each line number is a contract. It fixes the pipe's size, the fluid it carries a
 - **Rule:** Each end of a line is one of these:
   - an equipment nozzle that exists
   - a tee on another line
+  - the third port (C) of a three-way valve on another line (`tee:` and the valve's id)
   - a battery limit (`bl:`)
   - a utility header (`utility:`)
   - an open end with a stated destination (`open:`), such as an atmospheric vent or a drain hub
-- **Why:** A dangling line is either a drafting error or a process connection that nobody has designed.
+
+  The third port of every three-way valve has one line on it: the mixing or diverting line.
+- **Why:** A dangling line is either a drafting error or a process connection that nobody has designed. So is an open port on a three-way valve.
 - **Applies when:** Every line.
 - **Exceptions:** None.
 - **Check:** auto.

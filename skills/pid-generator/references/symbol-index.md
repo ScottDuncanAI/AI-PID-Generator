@@ -69,7 +69,7 @@ globe, a **hollow circle** for ball.
 | `butterfly` | large line, low pressure drop, cooling water and vapour |
 | `plug` | slurry or fouling service where a ball would seize |
 | `diaphragm` | clean, corrosive, or sterile; no packing to leak |
-| `three-way` | diverting or mixing; label the common port |
+| `three-way` | diverting or mixing; label the common port. Ports A and B sit on the line; give the valve an `id` and start or end the mixing or diverting line at `tee:<id>`, which lands on port C |
 | `needle` | instrument roots and fine throttling, 1 in. and smaller |
 | `angle` | globe turned 90°: replaces an elbow; letdown and severe service. Inlet from below |
 | `knife-gate` | isolation in slurry, pulp and solids service |

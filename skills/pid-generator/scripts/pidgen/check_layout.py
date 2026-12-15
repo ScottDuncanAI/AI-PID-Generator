@@ -267,19 +267,27 @@ def collect(svg_path):
     sheet = (_num(vb[0]), _num(vb[1]), _num(vb[2]), _num(vb[3]))
 
     placed, texts, pipes, thin, ports = [], [], [], [], []
-    stemless, items = [], []
+    stemless, items, interlocks, functions = [], [], set(), []
 
     def walk(node, chain, owner=None, to=None):
         for child in node:
             tag = child.tag.replace(f"{{{SVG_NS}}}", "")
             own = _owner(child) or owner
-            sig_to = child.get("data-to") if child.get("data-loop") else to
+            sig_to = child.get("data-to") if child.get("data-loop") or child.get("data-interlock-signal") else to
+            if child.get("data-interlock"):
+                interlocks.add(child.get("data-interlock"))
             if child.get("data-port") and child.get("data-at"):
                 ports.append((child.get("data-port"), tuple(_num(v) for v in child.get("data-at").split(","))))
             if child.get("data-equipment-item") and child.get("data-at"):
                 items.append((child.get("data-equipment-item"),
                               tuple(_num(v) for v in child.get("data-at").split(","))))
             t = child.get("transform")
+            if tag == "rect" and child.get("data-function"):
+                m = _chain(chain + [t])
+                x, y = _num(child.get("x")), _num(child.get("y"))
+                q = [_apply(m, x, y), _apply(m, x + _num(child.get("width")), y + _num(child.get("height")))]
+                functions.append((min(q[0][0], q[1][0]), min(q[0][1], q[1][1]),
+                                  max(q[0][0], q[1][0]), max(q[0][1], q[1][1])))
             sid = child.get("data-symbol")
             full = sid
             if sid and "+" in sid:
@@ -367,7 +375,7 @@ def collect(svg_path):
                         "signal": bool(dash),
                         # a coil or dip pipe: legitimately inside its equipment
                         "internal": child.get("data-internal") == "1",
-                        # the instrument a control signal goes to (loop signals only)
+                        # what a control signal or a trip goes to (loop and interlock signals only)
                         "to": to,
                         "arrow": bool(child.get("marker-end")),
                         "stroke": child.get("stroke"),
@@ -381,6 +389,8 @@ def collect(svg_path):
     collect.ports = ports
     collect.stemless = stemless
     collect.items = items
+    collect.interlocks = interlocks
+    collect.functions = functions
     return placed, texts, pipes, thin, sheet
 
 
@@ -836,9 +846,10 @@ def find(svg_path, border=20.0):
                                 f"leaves there - bring it in on another side")
                 break
 
-    # 11d. two control signals into one instrument on the same side, merged over their last stretch: a
-    #      measurement and a remote setpoint drawn as one arrow cannot be told apart. (Interlock causes
-    #      gather on a bus, and a valve has only the one signal port.)
+    # 11d. two signals into one instrument, valve actuator or machine, merged over their last stretch: a
+    #      measurement and a remote setpoint, or a controller output and a trip, drawn as one arrow cannot be
+    #      told apart. (Interlock causes gather on a bus.)
+    ilocks = getattr(collect, "interlocks", set())
     seen = set()
     for i, s1 in enumerate(sigs_all):
         for s2 in sigs_all[i + 1:]:
@@ -848,10 +859,11 @@ def find(svg_path, border=20.0):
                 continue
             a0, a1 = s1["pts"][-2], s1["pts"][-1]
             b0, b1 = s2["pts"][-2], s2["pts"][-1]
-            if _along(a0, a1, b0, b1, 1.0, 6.0) and _bubble_at(a1):
+            if _along(a0, a1, b0, b1, 1.0, 6.0) and s1["to"] not in ilocks:
                 seen.add(s1["to"])
+                where = "side of the balloon" if _bubble_at(a1) else "point of the actuator or machine"
                 findings.append(f"two signals arrive at {s1['to']} merged into one at ({a1[0]:.0f},{a1[1]:.0f}) - "
-                                f"bring each in on its own side of the balloon")
+                                f"bring each in on its own {where}")
 
     # 11b. two signals running side by side: a reader cannot tell which goes where. Signals that leave
     #      one balloon, or arrive at one, may share a trunk, as a bus does.
@@ -935,6 +947,37 @@ def find(svg_path, border=20.0):
     for at in getattr(collect, "stemless", []):
         findings.append(f"control valve at ({at[0]:.0f},{at[1]:.0f}) has no visible stem - the actuator "
                         f"must be joined to the body by a drawn line")
+
+    # 16. a relief valve hanging from its inlet, bonnet down: no plant installs one so, and on the drawing it
+    #     reads as a valve that relieves into the vessel. Upright, or on its side, is how it is drawn.
+    for p in placed:
+        if p["id"] == "valves/relief-psv":
+            up = (-p["m"][2], -p["m"][3])            # where the symbol's top, the bonnet, points
+            if up[1] > 0.5 * math.hypot(*up):
+                b = p["box"]
+                findings.append(f"relief valve upside down at ({(b[0] + b[2]) / 2:.0f},{(b[1] + b[3]) / 2:.0f}) - "
+                                f"its bonnet points down; turn the inlet line so it stands upright or lies on "
+                                f"its side")
+
+    # 17. a function block over a balloon or another symbol. The block is white, so on a square frame (a shared
+    #     display, a PLC or a SIS balloon) it hides the corner it sits on; its letters sit inside it and are
+    #     not checked as labels.
+    for fx0, fy0, fx1, fy1 in getattr(collect, "functions", []):
+        inner = (fx0 + 1, fy0 + 1, fx1 - 1, fy1 - 1)
+        corners = [(inner[0], inner[1]), (inner[2], inner[1]), (inner[2], inner[3]), (inner[0], inner[3])]
+        for p in placed:
+            bx = p["box"]
+            if bx[2] < fx0 or bx[0] > fx1 or bx[3] < fy0 or bx[1] > fy1:
+                continue
+            try:
+                polys = [[_apply(p["m"], x, y) for x, y in pts] for pts in symbols.outline(p["id"])]
+            except Exception:
+                continue
+            if any(inner[0] < x < inner[2] and inner[1] < y < inner[3] for pts in polys for x, y in pts) or \
+                    any(_inside(q, polys) for q in corners):
+                findings.append(f"function block at ({fx0:.0f},{fy0:.0f}) covers part of {_who(p['owner'])} - "
+                                f"set it beside the corner of the balloon, not on it")
+                break
 
     # 13. straddling the edge of the drawing area: the equipment description strip above
     #     it and the notes and title column right of it. A balloon cut by that rule reads

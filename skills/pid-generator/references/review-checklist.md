@@ -27,7 +27,7 @@ in the delivery. A problem left in the drawing must never be dropped silently.
 | `check_model` | Engineering practice rules (`references/practices/`): piping and instrumentation practice, and process design (inventory control, trips, tube rupture, sampling, column detail) | the model: equipment, lines, items, loops, interlocks, or a `basis` |
 | Builder | Things the sheet builder could not place well: a line too short for its items, a missing layout hint, a signal that cannot avoid a balloon | layout hints |
 | `check_drawing` | The drawing does not say what the model says (codes below) | usually a layout hint; a model error if the model is wrong |
-| `check_layout` | Overlaps: a symbol on a symbol; a line through a valve, cap or branch of another line; a branch stub across another line; a line or stub through the wall of equipment, or a nozzle flange inside it; a balloon on a line; text within 3 units of a line. Also dangling ends and overshooting signals | layout hints |
+| `check_layout` | Overlaps: a symbol on a symbol; a line through a valve, cap or branch of another line; a branch stub across another line; a line or stub through the wall of equipment, or a nozzle flange inside it; a balloon on a line; a function block on a balloon; text within 3 units of a line. Also dangling ends and overshooting signals | layout hints |
 | `check_set` | Across sheets: connector pairs, partner zones, line numbers, tags on one sheet each, sheet X of Y (codes below) | usually the model's `sheet` fields or a line's `sheet_break`; never the SVG |
 
 ### check_drawing codes

@@ -16,7 +16,7 @@ The commands below run the `pidgen` package in `scripts/`. Before the first one,
 - **In the downloaded repository** (a `pyproject.toml` two folders above this file): from that folder, `python -m pip install -e ".[render]"`.
 - **A copy of this skill folder on its own** (for example in `~/.claude/skills/`): `python -m pip install lxml openpyxl pydantic pypdf cairosvg pillow svglib pymupdf`, then run every `python -m pidgen` command with `PYTHONPATH` set to this folder's `scripts/`.
 
-Rendering the PNG, PDF and close-ups uses cairosvg when the native Cairo library is present, and otherwise headless Chrome or Edge. Put each job in its own folder (`projects/<name>/` in the repository), never inside this skill folder.
+Rendering the PNG, PDF and close-ups uses cairosvg when the native Cairo library is present, and otherwise headless Chrome, Edge or Chromium, found in the usual install folders or on PATH; set `PIDGEN_CHROME` to the browser's full path if it is somewhere else. Put each job in its own folder (`projects/<name>/` in the repository), never inside this skill folder.
 
 ## Designing a P&ID model
 
@@ -68,7 +68,7 @@ Work in this order:
    ```
    python -m pidgen signoff out/
    ```
-   It fails while any sheet has a blocking finding or any close-up is not `clean`. Never say a set is reviewed, finished or ready while it fails, and never ship an example whose verdicts are still `pending` (a test checks the shipped examples). Then give the user:
+   It fails while any sheet has a blocking finding or any close-up is not `clean`, and it brings the status line of `review.md` up to date with your verdicts. Never say a set is reviewed, finished or ready while it fails, and never ship an example whose verdicts are still `pending` (a test checks the shipped examples). Then give the user:
    - the set: the SVG sheets and `<title>-set.pdf`
    - `model.json`, the source of everything else
    - `<title>.dexpi.xml`, and what DEXPI could not carry (the Outputs section of `review.md`: valve positions, set pressures, insulation codes are listed there, not lost)

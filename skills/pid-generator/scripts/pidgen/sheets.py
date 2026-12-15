@@ -87,7 +87,8 @@ class _Split:
         self.first = self.numbers[0]
         self.eq_sheet = {e.tag: e.sheet or self.first for e in model.equipment}
         self.lines = {ln.seq: ln for ln in model.lines}
-        self.tee_line = {it.id: ln for ln in model.lines for it in ln.items if it.kind == "tee" and it.id}
+        self.tee_line = {it.id: ln for ln in model.lines for it in ln.items
+                         if (it.kind == "tee" or it.three_way) and it.id}
         self._ends: dict[str, tuple[str, str]] = {}
         self.item_sheet: dict[str, str] = {}      # item tag -> sheet
         self.parts: dict[str, list[tuple[str, Line]]] = {}

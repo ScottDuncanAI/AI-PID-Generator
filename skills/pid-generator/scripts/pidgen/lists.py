@@ -51,7 +51,7 @@ def _sheet_maps(views):
     return eq, inst, line
 
 
-def _end_text(ep: str) -> str:
+def _end_text(ep: str, three_way=()) -> str:
     kind, _, rest = ep.partition(":")
     if kind == "bl":
         return f"battery limit: {rest}"
@@ -60,7 +60,7 @@ def _end_text(ep: str) -> str:
     if kind == "open":
         return f"open: {rest}"
     if kind == "tee":
-        return f"tee {rest}"
+        return f"{rest} port C" if rest in three_way else f"tee {rest}"
     return f"{kind} nozzle {rest}"
 
 
@@ -79,13 +79,15 @@ def line_list(model: PidModel, profile: Profile, line_sheets) -> Table:
     head = ["Line number", "Sequence", "Size (in)", "Service", "Service description", "Piping class",
             "Insulation", "Fluid", "Phase", "Hazards", "From", "To", "Sheets", "Notes"]
     fluids = {f.id: f for f in model.fluids}
+    three_way = {it.id for ln in model.lines for it in ln.items if it.three_way and it.id}
     rows = []
     for ln in model.lines:
         f = fluids.get(ln.fluid)
         rows.append([profile.line_number(ln), ln.seq, format_size(ln.size), ln.service,
                      profile.services.get(ln.service, ""), ln.spec, ln.insulation or "",
                      f.name if f else ln.fluid, f.phase if f else "", ", ".join(f.hazards) if f else "",
-                     _end_text(ln.from_), _end_text(ln.to), ", ".join(line_sheets.get(ln.seq, [])),
+                     _end_text(ln.from_, three_way), _end_text(ln.to, three_way),
+                     ", ".join(line_sheets.get(ln.seq, [])),
                      "; ".join(ln.notes)])
     return head, rows
 

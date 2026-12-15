@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 import os
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -33,6 +34,15 @@ VEC = {"left": (-1.0, 0.0), "right": (1.0, 0.0), "up": (0.0, -1.0), "down": (0.0
 OPP = {"left": "right", "right": "left", "up": "down", "down": "up"}
 
 BALLOON_R = 26.0
+#: Half the diagonal of the diamond inside a balloon, in symbol units: the SIS diamond sits inside the inner
+#: of its two squares, the PLC diamond reaches the square.
+DIAMOND = {"instruments/bubble-sis": 15.0, "instruments/bubble-plc": 18.0}
+#: Height of a capital or a digit, as a share of the font size.
+CAP = 0.72
+#: Balloons framed by a square that reaches the corners of their BALLOON_R box (shared display, PLC, SIS).
+SQUARE_FRAMED = {"instruments/bubble-dcs", "instruments/bubble-plc", "instruments/bubble-sis"}
+#: Spacing of signals landing side by side on one actuator or machine: more than check_layout's LINE_GAP.
+SIGNAL_SPREAD = 16.0
 NOZZLE_STUB = 34.0
 CORNER_MARGIN = 40.0
 END_MARGIN = 44.0
@@ -230,10 +240,12 @@ class SheetBuilder:
         self.issues: list[str] = []
         self.ports: dict[tuple[str, str], symbols.Port] = {}     # (equipment, nozzle) -> port
         self.eq_box: dict[str, tuple] = {}
+        self.eq_shell: dict[str, tuple] = {}                       # tag -> straight shell (x0, y0, x1, y1)
         #: the visible wall of each piece of equipment, in sheet units
         self.eq_outline: dict[str, list] = {}
         self.eq_signal: dict[str, "symbols.Port"] = {}
         self.tees: dict[str, tuple] = {}                           # id -> (point, f, n)
+        self.port_c: dict[str, str] = {}                           # three-way valve id -> the way port C faces
         self.balloons: dict[str, dict] = {}                        # tag -> ports
         self.sig_dirs: dict[str, dict] = {}                        # tag -> {"in": dirs, "out": dirs} of signals drawn
         self.label_boxes: list[tuple] = []                         # item tags and notes, for signal routing
@@ -241,6 +253,8 @@ class SheetBuilder:
         self.sig_runs: list[tuple] = []                            # (start, points) of signals drawn so far
         self.second_leads: list = []                               # (tag, lead end, dir, owner)
         self.item_ports: dict[str, dict] = {}                      # item tag -> ports (CV signal etc.)
+        self.item_in: dict[str, list] = {}                         # item tag -> where signals into it landed
+        self.sig_into: Counter = Counter()                         # item tag -> signals it takes
         self.legs: dict[str, list] = {}                            # line seq -> [points]
         self.placed: dict[str, list[Placed]] = {}
         self.label_at: dict[str, tuple] = {}                       # line seq -> (leg, s) reserved for its number
@@ -264,11 +278,19 @@ class SheetBuilder:
             self._draw_pipe(ln)
         for ln in lines:
             self._draw_items(ln)
-        self._second_leads()
+        self._second_leads(final=False)
         for e in equipment:
             self._nozzle_items(e)
             self._tray_labels(e)
+        # Second taps on nozzles, and those whose balloon is at a first tap on a nozzle, are only known now.
+        self._second_leads()
         self._instruments()
+        # How many signals each valve actuator or machine takes, so that two of them land side by side. (Split
+        # per sheet, a final element can arrive as a loop's controller.)
+        into = {(lp.measurement, lp.controller) for lp in self.m.loops}
+        into |= {(lp.controller, f) for lp in self.m.loops for f in lp.final}
+        into |= {(il.id, t) for il in self.m.interlocks for t in il.effects}
+        self.sig_into = Counter(t for _, t in into)
         self._signal_connectors()
         self._loops()
         self._interlocks()
@@ -332,6 +354,7 @@ class SheetBuilder:
             at, scale = symbols.fit(sid, box)
             box = (at[0], at[1], at[0] + sw * scale, at[1] + sh * scale)
         self.eq_box[e.tag] = box
+        self.eq_shell[e.tag] = shell
         # Nozzles: a symbol anchor of the same name, otherwise a nozzle drawn on the shell.
         by_side: dict[str, list] = {}
         for nz in e.nozzles:
@@ -441,6 +464,9 @@ class SheetBuilder:
             if tid not in self.tees:
                 return None
             P, f, n = self.tees[tid]
+            if tid in self.port_c:
+                # A three-way valve's port C faces one way only: away from its actuator.
+                return symbols.Port(P[0], P[1], self.port_c[tid], "tee")
             if which == "from":
                 if lay.start_dir:
                     dr = lay.start_dir
@@ -500,7 +526,8 @@ class SheetBuilder:
             self.placed[ln.seq] = []
             return True
         psv_i = next((i for i, it in enumerate(ln.items) if it.kind == "psv"), None)
-        if kf == kt == "tee" and self.tees[ln.from_[4:]][1] == self.tees[ln.to[4:]][1] and lay.via == []:
+        if kf == kt == "tee" and self.tees[ln.from_[4:]][1] == self.tees[ln.to[4:]][1] and lay.via == [] \
+                and not {ln.from_[4:], ln.to[4:]} & set(self.port_c):
             # A bypass: out, along, and back, on the side the parent's actuators are not on.
             P1, f, n = self.tees[ln.from_[4:]]
             P2 = self.tees[ln.to[4:]][0]
@@ -518,6 +545,16 @@ class SheetBuilder:
         for pl in self.placed[ln.seq]:
             if pl.item.kind == "tee" and pl.item.id:
                 self.tees[pl.item.id] = (pl.point, pl.f, pl.n)
+            elif pl.item.three_way and pl.item.id:
+                # A line ending at 'tee:<id>' of a three-way valve ends on its port C, drawn as _draw_inline
+                # places the body: ports A and B on the run, port C on the side away from the actuator.
+                body = symbol_for(pl.item)[0]
+                i, o = _through(body)
+                xf = _xf_for((1.0, 0.0), (0.0, -1.0), pl.f, pl.n, ((i[0] + o[0]) / 2, (i[1] + o[1]) / 2), pl.point)
+                P = xf(symbols.anchor(body, "port-c"))
+                pl.ports["C"] = P
+                self.tees[pl.item.id] = (P, pl.f, pl.n)
+                self.port_c[pl.item.id] = _dir_of((P[0] - pl.point[0], P[1] - pl.point[1]))
         return True
 
     def _psv_legs(self, ln, a, b, psv_i):
@@ -525,11 +562,30 @@ class SheetBuilder:
         f1 = VEC[a.dir]
         L1 = ln.layout.pin.get(ln.items[psv_i].tag or "", 0) or \
             (END_MARGIN + sum(SPAN.get(it.kind, 48) + MIN_GAP for it in before) + 20)
-        inlet = (a[0] + f1[0] * L1, a[1] + f1[1] * L1)
         sid = "valves/relief-psv"
-        # Rotation taking the symbol's inlet travel (0,-1) onto f1.
-        s_, c_ = f1[0], -f1[1]
-        xf = Xf((c_, s_, -s_, c_), symbols.anchor(sid, "inlet"), inlet)
+        leg1 = [(a[0], a[1])]
+        if a.dir == "down":
+            # A relief valve stands on its inlet or lies on its side; it never hangs from it. Off a nozzle that
+            # faces down, the inlet line drops (past any items before the valve), turns out from under the
+            # equipment, and the valve lies on its side with its outlet towards the discharge.
+            run = 30.0
+            # As much straight pipe for the items as the straight inlet would have had, with a corner to keep clear
+            if ln.layout.pin.get(ln.items[psv_i].tag or ""):
+                drop = max(L1 - run, 30.0)
+            else:
+                drop = L1 + CORNER_MARGIN - 24 if before else 40.0
+            box = self.eq_box.get(ln.from_.split(":", 1)[0])
+            f1 = VEC["left" if box and a[0] < (box[0] + box[2]) / 2 else "right"]
+            corner = (a[0], a[1] + drop)
+            leg1.append(corner)
+            inlet = (corner[0] + f1[0] * run, corner[1])
+            o = VEC["down" if b[1] >= corner[1] else "up"]
+            xf = _xf_for((1.0, 0.0), (0.0, -1.0), o, f1, symbols.anchor(sid, "inlet"), inlet)
+        else:
+            inlet = (a[0] + f1[0] * L1, a[1] + f1[1] * L1)
+            # Rotation taking the symbol's inlet travel (0,-1) onto f1.
+            s_, c_ = f1[0], -f1[1]
+            xf = Xf((c_, s_, -s_, c_), symbols.anchor(sid, "inlet"), inlet)
         out = xf(symbols.anchor(sid, "outlet"))
         odir = _dir_of(xf.vec((1.0, 0.0)))
         self._psv_xf = (ln.seq, xf)
@@ -541,7 +597,7 @@ class SheetBuilder:
             corner = (out[0] + v[0] * 30, out[1] + v[1] * 30)
             b = symbols.Port(end[0] if end[0] is not None else corner[0],
                              end[1] if end[1] is not None else corner[1], b.dir, b.name)
-        leg1 = [(a[0], a[1]), inlet]
+        leg1.append(inlet)
         leg2 = PID._route_points(symbols.Port(out[0], out[1], odir, "psv"), b, ln.layout.via, stub=30)
         return [leg1, leg2]
 
@@ -930,6 +986,8 @@ class SheetBuilder:
                      f'data-s="{pl.s:.1f}" data-leg="{pl.leg}" data-at="{pl.point[0]:.1f},{pl.point[1]:.1f}"')
             if pl.item.tag:
                 attrs += f' data-tag="{esc(pl.item.tag)}"'
+            if "C" in pl.ports:
+                attrs += f' data-port-c="{pl.ports["C"][0]:.1f},{pl.ports["C"][1]:.1f}"'
             self.d.add(f"<g {attrs}>")
             if pl.item.kind == "psv":
                 self._draw_psv(pl, ln)
@@ -982,7 +1040,10 @@ class SheetBuilder:
         if it.kind == "control_valve":
             act = symbol_for(it)[1] or "valves/actuators/diaphragm"
             sig = xf(symbols.actuator_anchor(body, act, "signal"))
-            self.item_ports[it.tag] = {"signal": symbols.Port(sig[0], sig[1], _dir_of(pl.n), "signal")}
+            dx, dy = symbols.actuator_offset(body, act)
+            self.item_ports[it.tag] = {"signal": symbols.Port(sig[0], sig[1], _dir_of(pl.n), "signal"),
+                                       "outline": [[xf((x + dx, y + dy)) for x, y in pts]
+                                                   for pts in symbols.outline(act)]}
             label = f"{it.tag} ({it.fail})" if it.fail else it.tag
             self._beside_actuator(pl, [label] + (["SIS"] if it.sis else []), reach_n)
         elif it.tag:
@@ -1048,6 +1109,11 @@ class SheetBuilder:
                     h = max(h, 30.0)
                 bx0, by0 = pl.point[0] - h, pl.point[1] - h
                 bx1, by1 = pl.point[0] + h, pl.point[1] + h
+                if "xf" in pl.ports and abs(pl.ports["xf"].vec((0.0, -1.0))[1]) < 0.5:
+                    # A relief valve on its side reaches from its inlet to its bonnet, along the inlet line.
+                    q = [pl.ports["xf"](c) for c in ((15, 16), (46, 16), (15, 70), (46, 70))]
+                    bx0, by0 = min(x for x, _ in q), min(y for _, y in q)
+                    bx1, by1 = max(x for x, _ in q), max(y for _, y in q)
                 # A bleed, drain or vent valve, a tap or a sample point hangs off the line on its usual
                 # side (see _branch_dir): its symbol reaches well beyond the point it sits at.
                 if not pl.item.in_path:
@@ -1150,6 +1216,18 @@ class SheetBuilder:
         def box(x, y):
             return (x - 2, y - 12, x + w + 2, y + 15 * (len(lines) - 1) + 4)
         x, y = top[0] + 34, top[1] - 4
+        if xf.vec((0.0, -1.0))[0] < -0.5:
+            # Lying on its side with the bonnet to the left (off a nozzle that faces down): the tag goes left
+            # of the bonnet, else beside the spring on the side away from the discharge, else on the
+            # discharge side, left of the outlet; the first that is free.
+            out = xf(symbols.anchor("valves/relief-psv", "outlet"))
+            # (clear of the symbol's frame, which reaches 16 past the bonnet and 26 either side of the stem)
+            away, near = top[1] - 48, top[1] + 41          # above and below the spring
+            if xf.vec((1.0, 0.0))[1] < 0:                   # the discharge rises
+                away, near = near, away
+            spots = [(top[0] - 22 - w, top[1] + 4), (top[0] - 4, away), (out[0] - 10 - w, near)]
+            x, y = next((s for s in spots if self._text_clear(box(*s)) and self._symbols_clear(box(*s), skip=pl)
+                         and not any(_boxes_meet(box(*s), b) for b in self.label_boxes)), spots[0])
         ov = xf.vec((1.0, 0.0))
         def on_own_items(b):
             # A reducer or valve on the PSV's own discharge leg, just past the outlet.
@@ -1172,9 +1250,11 @@ class SheetBuilder:
 
     def _branch_dir(self, pl: Placed, ln: Line):
         """The way a side branch points. The default is up (or left) for vents, taps and roots, down (or
-        right) for drains, bleeds and test connections. A branch that would land on another line is turned
-        the other way when that side is clear; a drain is never turned upwards, because a drain drawn
-        pointing up reads as a vent. layout.branch overrules all of this for one item."""
+        right) for drains, bleeds and test connections; on a horizontal run a vent points up and a drain down
+        even when the line's layout flips its branches. A branch that would land on another line is turned
+        the other way when that side is clear; a drain is never turned, nor a vent turned downwards, because
+        a drain drawn pointing up reads as a vent and a vent pointing down as a drain. layout.branch
+        overrules all of this for one item."""
         it = pl.item
         key = next((k for k in (it.id, it.tag) if k and k in ln.layout.branch), None)
         if key:
@@ -1184,10 +1264,13 @@ class SheetBuilder:
             self.issue(f"line {ln.seq}: layout.branch for {key} points along the run; it must point across it",
                        pl.point)
         b = (-pl.n[0], -pl.n[1]) if it.role in ("drain", "bleed", "test") else pl.n
+        if it.role in ("vent", "drain") and abs(b[1]) > 0.5 and (b[1] > 0) != (it.role == "drain"):
+            b = (-b[0], -b[1])
         if self._branch_clear(pl.point, b, ln.seq, it):
             return b
         other = (-b[0], -b[1])
-        if it.role != "drain" and self._branch_clear(pl.point, other, ln.seq, it):
+        turnable = it.role != "drain" and not (it.role == "vent" and other[1] > 0.5)
+        if turnable and self._branch_clear(pl.point, other, ln.seq, it):
             return other
         what = it.tag or f"{it.role or it.kind} {it.kind if it.role else ''}".strip()
         self.issue(f"line {ln.seq}: the {what} branch has no clear side - another line is in the way; move it "
@@ -1281,14 +1364,19 @@ class SheetBuilder:
             return
         self.issue(f"{owner}: side item kind '{it.kind}' is not drawn")
 
-    def _second_leads(self):
+    def _second_leads(self, final=True):
         """Run each second impulse lead to its instrument's balloon. Straight in when the balloon sits
         in line with the tap and its facing side is free (a DP transmitter between its two legs);
-        otherwise out past the tap and round to the side of the balloon that faces it."""
+        otherwise out past the tap and round to the side of the balloon that faces it. Unless ``final``,
+        a lead whose balloon is not drawn yet waits for the next call."""
+        waiting = []
         for tag, C, b, owner in self.second_leads:
             ports = self.balloons.get(tag)
             if not ports:
-                self.issue(f"{owner}: second tap of {tag} has no balloon at a first tap to join", C)
+                if final:
+                    self.issue(f"{owner}: second tap of {tag} has no balloon at a first tap to join", C)
+                else:
+                    waiting.append((tag, C, b, owner))
                 continue
             c = ports["center"]
             facing = _dir_of((-b[0], -b[1]))
@@ -1317,6 +1405,7 @@ class SheetBuilder:
                            f'stroke-width="1.2"/>' for p, q in zip(pts, pts[1:]))
             self.d.add(f'<g data-impulse="{esc(tag)}">{segs}</g>')
             ports.pop(side, None)
+        self.second_leads = waiting
 
     def _small_valve(self, body_type, P, b, n_side, scale):
         body, act = VALVE_BODIES.get(body_type, VALVE_BODIES["gate"])
@@ -1387,12 +1476,25 @@ class SheetBuilder:
         extra = f' data-tap="{esc(data_tap)}"' if data_tap else ""
         self.d.add(f'<g data-instrument="{esc(inst.tag)}" data-at="{center[0]:.1f},{center[1]:.1f}"{extra}>')
         self.d.add(symbols.place(sid, at=at, scale=s))
-        # A diamond inside the circle (SIS) or the square (PLC) leaves less width for the letters.
-        room = 1.15 * BALLOON_R if inst.sis or inst.location == "plc" else 1.55 * BALLOON_R
-        fs = min(14.0, 14.0 * room / max(1e-6, text_width(top, 14, True)))
-        self.d.add(f'<text x="{center[0]:.1f}" y="{center[1] - 3:.1f}" font-size="{fs:.1f}" font-weight="bold" fill="{INK}" '
+        half = DIAMOND.get(sid)
+        if half:
+            # A diamond (SIS or PLC) narrows towards its corners, so a line of text is only as wide as the
+            # diamond at its outer edge. Both lines take the largest size at which the corners of each stay
+            # clear of the diamond's sides, the wider line set nearer the centre (or on it, when the other
+            # is short). Widths per unit size; text_width is an average and capitals run wider.
+            reach, gap = half * s - 3.5, 1.5
+            k1, k2 = text_width(top, 1.2, True), text_width(bot, 1.2, False)
+            f = min((reach - gap / 2) / ((k1 + k2) / 4 + CAP), reach / ((k1 + CAP) / 2), reach / ((k2 + CAP) / 2))
+            y0 = min(CAP * f / 2, max(-gap - CAP * f / 2, (k1 - k2) * f / 4 - gap / 2))   # baseline of the letters
+            fs, fs2 = min(14.0, f), min(12.5, f)
+            y1, y2 = center[1] + y0, center[1] + y0 + gap + CAP * fs2
+        else:
+            room = 1.55 * BALLOON_R
+            fs = min(14.0, 14.0 * room / max(1e-6, text_width(top, 14, True)))
+            fs2, y1, y2 = 12.5, center[1] - 3, center[1] + 15
+        self.d.add(f'<text x="{center[0]:.1f}" y="{y1:.1f}" font-size="{fs:.1f}" font-weight="bold" fill="{INK}" '
                    f'text-anchor="middle" data-inside="1">{esc(top)}</text>')
-        self.d.add(f'<text x="{center[0]:.1f}" y="{center[1] + 15:.1f}" font-size="12.5" fill="{INK}" '
+        self.d.add(f'<text x="{center[0]:.1f}" y="{y2:.1f}" font-size="{fs2:.1f}" fill="{INK}" '
                    f'text-anchor="middle" data-inside="1">{esc(bot)}</text>')
         if inst.function:
             # ISA-5.1 function block, drawn once the signals are in (see _function_blocks).
@@ -1543,6 +1645,12 @@ class SheetBuilder:
             self.issue(f"signal {a_tag} -> {b_tag}: {a_tag} is not drawn")
             return
         bports = [bport] if bport is not None else None
+        if bport is not None and self.sig_into.get(b_tag, 0) > 1:
+            # So does a valve actuator or a machine that takes two signals (a controller output and a trip):
+            # each lands on a point of its own, side by side across the face of the signal port.
+            if "spread" not in self.item_ports[b_tag]:
+                self.item_ports[b_tag]["spread"] = self._side_by_side(b_tag, self.sig_into[b_tag])
+            bports = [p for p in self.item_ports[b_tag]["spread"] if p not in self.item_in.get(b_tag, [])] or bports
         if bports is None:
             b = self.balloons.get(b_tag)
             if b is None:
@@ -1633,6 +1741,34 @@ class SheetBuilder:
         self.sig_dirs.setdefault(a_tag, {}).setdefault("out", set()).add(aport.dir)
         if b_tag in self.balloons and b_tag not in self.item_ports:
             self.sig_dirs.setdefault(b_tag, {}).setdefault("in", set()).add(bport.dir)
+        if b_tag in self.item_ports:
+            self.item_in.setdefault(b_tag, []).append(bport)
+
+    def _side_by_side(self, t, n):
+        """n points SIGNAL_SPREAD apart across the face of item t's signal port, each where a line in along the
+        port's direction meets the drawn outline of the actuator or machine. Just the port itself when they do
+        not all land on it."""
+        p = self.item_ports[t]["signal"]
+        polys = self.item_ports[t].get("outline") or self.eq_outline.get(t) or []
+        v = VEC[p.dir]
+        across = 0 if v[0] == 0 else 1          # the coordinate that moves along the face
+        out = []
+        for k in range(n):
+            d = (k - (n - 1) / 2) * SIGNAL_SPREAD
+            at = [p[0], p[1]]
+            at[across] += d
+            # the crossing furthest out along the port's direction, near the port itself
+            near = [c for c in symbols.outline_crossings(polys, "x" if across == 0 else "y", at[across])
+                    if abs(c - p[1 - across]) <= abs(d) + 2]
+            if not near:
+                return [p]
+            at[1 - across] = max(near, key=lambda c: c * v[1 - across]) + 0.5 * v[1 - across]   # on, not in
+            out.append(symbols.Port(at[0], at[1], p.dir, "signal"))
+        if t in self.eq_box:
+            # A machine's signal point lies outside its body box (a fan motor): say where the arrows land.
+            for q in out:
+                self.d.add(f'<g data-port="{esc(t)}:signal" data-at="{q[0]:.1f},{q[1]:.1f}"/>')
+        return out
 
     @staticmethod
     def _ports_by_preference(ports, target):
@@ -1770,14 +1906,17 @@ class SheetBuilder:
     def _function_blocks(self):
         """The ISA-5.1 function block of a computing relay: a small square on a corner of the balloon holding
         the symbol (<, >, x). It takes the upper left unless a signal passes there, then the first corner no
-        signal touches (the upper right only when there are no alarm letters on it)."""
+        signal touches (the upper right only when there are no alarm letters on it). On a circle it tucks
+        into the empty corner of the balloon's box; a square frame fills that corner, so there the block
+        meets the frame corner to corner instead of hiding it."""
         for inst, c in self.functions:
             fw = max(20.0, text_width(inst.function, 12, True) + 8)
-            corners = [(c[0] - BALLOON_R - fw + 6, c[1] - BALLOON_R - 14),
-                       (c[0] - BALLOON_R - fw + 6, c[1] + BALLOON_R - 6),
-                       (c[0] + BALLOON_R - 6, c[1] + BALLOON_R - 6)]
+            o = 0.0 if balloon_for(inst) in SQUARE_FRAMED else 6.0
+            corners = [(c[0] - BALLOON_R - fw + o, c[1] - BALLOON_R - 20 + o),
+                       (c[0] - BALLOON_R - fw + o, c[1] + BALLOON_R - o),
+                       (c[0] + BALLOON_R - o, c[1] + BALLOON_R - o)]
             if not inst.alarms:
-                corners.insert(1, (c[0] + BALLOON_R - 6, c[1] - BALLOON_R - 14))
+                corners.insert(1, (c[0] + BALLOON_R - o, c[1] - BALLOON_R - 20 + o))
 
             def clear(fx, fy, m=6.0):
                 box = (fx - m, fy - m, fx + fw + m, fy + 20 + m)
@@ -1851,7 +1990,14 @@ class SheetBuilder:
                     if all(abs(cx + dx - x) > half for x in below):
                         cx += dx
                         break
+            fs = 22.0
             if inside:
+                # On the shell, not on the middle of the symbol's box: a vertical vessel's box runs on past the
+                # shell to make room for its side nozzles. Smaller when the shell is narrower than the tag, but
+                # never smaller than an alarm letter.
+                sx0, _, sx1, _ = self.eq_shell.get(e.tag, (x0, y0, x1, y1))
+                cx = (sx0 + sx1) / 2
+                fs = round(max(11.0, min(fs, fs * (sx1 - sx0 - 12) / text_width(e.tag, fs, True))), 1)
                 # Clear of the symbol's dashed liquid level line, which would strike the tag through.
                 sid = e.symbol or DEFAULT_SYMBOL.get(e.kind)
                 lv = symbols.liquid_level(sid) if sid else None
@@ -1860,7 +2006,7 @@ class SheetBuilder:
                     if ty - 18 < ly < ty + 6:   # the line would cross the letters (cap height above the baseline)
                         ty = ly - 12
             extra = ' data-inside="1"' if inside else ""
-            d.add(f'<text x="{cx:.1f}" y="{ty:.1f}" font-size="22" font-weight="bold" fill="{INK}" '
+            d.add(f'<text x="{cx:.1f}" y="{ty:.1f}" font-size="{fs:g}" font-weight="bold" fill="{INK}" '
                   f'text-anchor="middle" data-equipment-tag="{esc(e.tag)}" data-owner="{x0:g},{y0:g},{x1:g},{y1:g}"{extra}>'
                   f'{esc(e.tag)}</text>')
         entries = []

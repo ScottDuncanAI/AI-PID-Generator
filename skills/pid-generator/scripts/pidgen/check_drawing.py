@@ -128,10 +128,11 @@ def check(model: PidModel, svg_path, profile: Profile | None = None, sheet: str 
 
     tee_at = {}
     for (seq, i), a in sh.items.items():
-        if a.get("data-kind") == "tee":
+        # A tee, or a three-way valve whose port C takes a line
+        if a.get("data-kind") == "tee" or "data-port-c" in a:
             ln = next((x for x in model.lines if x.seq == seq), None)
             if ln and i < len(ln.items) and ln.items[i].id:
-                tee_at[ln.items[i].id] = _pt(a["data-at"])
+                tee_at[ln.items[i].id] = _pt(a.get("data-port-c") or a["data-at"])
 
     for ln in (x for x in model.lines if on_sheet(x)):
         where = f"line {ln.seq}"

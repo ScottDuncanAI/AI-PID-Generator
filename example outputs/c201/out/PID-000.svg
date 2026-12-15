@@ -202,20 +202,17 @@
 <text x="1073.3" y="903.0" font-size="13" fill="#000000">GLOBE VALVE</text>
 <g transform="translate(980.333,936) scale(1.16667)" data-symbol="valves/check"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
-  <line xmlns="http://www.w3.org/2000/svg" x1="24" y1="32" x2="31" y2="28.6" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g>
 <text x="1073.3" y="973.0" font-size="13" fill="#000000">CHECK VALVE (SWING)</text>
 <g transform="translate(980.333,1006) scale(1.16667)" data-symbol="valves/check-lift"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
   <line xmlns="http://www.w3.org/2000/svg" x1="27" y1="25" x2="27" y2="39" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g>
 <text x="1073.3" y="1043.0" font-size="13" fill="#000000">CHECK VALVE (LIFT)</text>
 <g transform="translate(989.667,1076) scale(0.717949)" data-symbol="valves/relief-psv"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M15,70 L37,70 L26,50 Z" class="pid-bg" fill="#ffffff" />

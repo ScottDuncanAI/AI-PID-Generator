@@ -15,193 +15,193 @@ Open every close-up below at full size and look for each of these:
 Then set its `verdict:` to `clean`, or to `defects:` and what is wrong. Fix defects in the model and build again; a close-up that changes goes back to `pending`. `python -m pidgen signoff <out>` must pass before the set is delivered.
 
 ## PID-501-D8-C6.png
-hash: a785db5182513c3d
+hash: b355f8fa9dc768b1
 verdict: clean
 
 ## PID-501-D6-C4.png
-hash: fca0523d0c15f5bb
+hash: 2db25fe45e85837b
 verdict: clean
 
 ## PID-501-D4-C2.png
-hash: 4b159f89c0a52bd1
+hash: 62b38b36bc9406f4
 verdict: clean
 
 ## PID-501-B8-A6.png
-hash: cb83c57de01839c8
+hash: 6325f2c8be2227a0
 verdict: clean
 
 ## PID-501-B6-A4.png
-hash: 6d697a617de60894
+hash: 27d36235dc6f8636
 verdict: clean
 
 ## PID-501-B4-A2.png
-hash: 5d87aa9e04fd6eb7
+hash: 67ceb8930a49207f
 verdict: clean
 
 ## PID-502-D8-C6.png
-hash: 9dc3ce0d7ab774a6
+hash: aef908b8e8cb0516
 verdict: clean
 
 ## PID-502-D6-C4.png
-hash: 8904adceb0f2966d
+hash: 9545f6e25b4a9c74
 verdict: clean
 
 ## PID-502-D4-C2.png
-hash: 2c0cd0d8c09dd4bc
+hash: 566e6ecf8f5648c1
 verdict: clean
 
 ## PID-502-B8-A6.png
-hash: ffa890db6469fb4a
+hash: 10b2e22456f2397f
 verdict: clean
 
 ## PID-502-B6-A4.png
-hash: f5f7ab9e10a57504
+hash: fa5819ed402445be
 verdict: clean
 
 ## PID-502-B4-A2.png
-hash: 67a4e3529c14dc44
+hash: 8401e55e007e1813
 verdict: clean
 
 ## PID-503-D8-C6.png
-hash: ea8c892ac6da012a
+hash: e57c5aec8023358f
 verdict: clean
 
 ## PID-503-D6-C4.png
-hash: 35506738c9e28ea8
+hash: 85d02149c20bb154
 verdict: clean
 
 ## PID-503-D4-C2.png
-hash: eb2b75b8df3d64c7
+hash: fa903059b3593438
 verdict: clean
 
 ## PID-503-B8-A6.png
-hash: 004cd2af2768d9c7
+hash: 009cea4e9d0bec87
 verdict: clean
 
 ## PID-503-B6-A4.png
-hash: fa328296556ce25b
+hash: 05c61a0fb2dc08c0
 verdict: clean
 
 ## PID-503-B4-A2.png
-hash: 61419bec91a9bcdd
+hash: a0d6df17dc693ad9
 verdict: clean
 
 ## PID-504-D8-C6.png
-hash: 2b49069e90dbebc4
+hash: 509e80e8759f6ed1
 verdict: clean
 
 ## PID-504-D6-C4.png
-hash: b67959bd87bba564
+hash: 67a39795025c15fc
 verdict: clean
 
 ## PID-504-D4-C2.png
-hash: 8d424128f49f0bf2
+hash: 76b4ed849ee3c082
 verdict: clean
 
 ## PID-504-B8-A6.png
-hash: 3e7648972f95f3a5
+hash: 755ad91b0f0a5c3f
 verdict: clean
 
 ## PID-504-B6-A4.png
-hash: e9920ea3969ae2f5
+hash: e17c115631b42c13
 verdict: clean
 
 ## PID-504-B4-A2.png
-hash: 1142016228dae73c
+hash: 2ed44241283eca01
 verdict: clean
 
 ## PID-505-D8-C6.png
-hash: 28e1d0aaea568612
+hash: 0dabcaf66459635e
 verdict: clean
 
 ## PID-505-D6-C4.png
-hash: 9f2d378d3cb8cbd0
+hash: af50d021f97bba12
 verdict: clean
 
 ## PID-505-D4-C2.png
-hash: dd9440daa706eac9
+hash: aa41ded4cbbe9334
 verdict: clean
 
 ## PID-505-B8-A6.png
-hash: ee94c624a0a95441
+hash: 3f9bf144f7c6236f
 verdict: clean
 
 ## PID-505-B6-A4.png
-hash: a71151f3c9c16dfb
+hash: 9b0f49fab85bd956
 verdict: clean
 
 ## PID-505-B4-A2.png
-hash: 4ab5663cc5443136
+hash: 9d5705f48e521b41
 verdict: clean
 
 ## PID-506-D8-C6.png
-hash: cc13f596519d89f0
+hash: 3538bff83d406501
 verdict: clean
 
 ## PID-506-D6-C4.png
-hash: e2afbf466c2b5f1c
+hash: 836141371e68315f
 verdict: clean
 
 ## PID-506-D4-C2.png
-hash: d29d2cf3d68a4901
+hash: 239cb23323bf6ca0
 verdict: clean
 
 ## PID-506-B8-A6.png
-hash: 693a498aa75c5245
+hash: 0ba5586ec48740ee
 verdict: clean
 
 ## PID-506-B6-A4.png
-hash: 8942c7483942b81c
+hash: b6ed90aa08d61b9a
 verdict: clean
 
 ## PID-506-B4-A2.png
-hash: f1ba4e1a271b8772
+hash: 5f9e735c4b41f5d4
 verdict: clean
 
 ## PID-507-D8-C6.png
-hash: 4e6fa4f6c0bbe87e
+hash: 6389c398a6c1b63d
 verdict: clean
 
 ## PID-507-D6-C4.png
-hash: da163819663a6342
+hash: a6240f3ed9eb55a1
 verdict: clean
 
 ## PID-507-D4-C2.png
-hash: 1060229be28d201f
+hash: 157c350a71387661
 verdict: clean
 
 ## PID-507-B8-A6.png
-hash: d0c354429bf2a9a9
+hash: 3d279fbfad2a6214
 verdict: clean
 
 ## PID-507-B6-A4.png
-hash: 8cabfac2c28b0773
+hash: b72bc80593715a7e
 verdict: clean
 
 ## PID-507-B4-A2.png
-hash: 582615f2525dad6a
+hash: 09945bde83e4fb54
 verdict: clean
 
 ## PID-508-D8-C6.png
-hash: dc9f60584be2cafb
+hash: b9a3b583fbdc130b
 verdict: clean
 
 ## PID-508-D6-C4.png
-hash: a569cea86e076bff
+hash: b9e53bdec167ad1e
 verdict: clean
 
 ## PID-508-D4-C2.png
-hash: 2e4e535eef1fec1d
+hash: 6cf8eb24588d0fae
 verdict: clean
 
 ## PID-508-B8-A6.png
-hash: 961de0019ef15bc3
+hash: 1d302c46e48e5643
 verdict: clean
 
 ## PID-508-B6-A4.png
-hash: 9421dcbb0945039e
+hash: 3f88b99225cfae23
 verdict: clean
 
 ## PID-508-B4-A2.png
-hash: 319a661ea9f8f4d0
+hash: 14f9fcf7aff30d7a
 verdict: clean

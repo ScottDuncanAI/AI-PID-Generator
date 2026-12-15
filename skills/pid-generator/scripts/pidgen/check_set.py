@@ -22,7 +22,6 @@ The exit code is the number of findings, capped at 125.
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
@@ -136,8 +135,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     model = load(a.model)
     out = Path(a.out)
-    stem = lambda n: re.sub(r"[^A-Za-z0-9._-]+", "", n.replace("&", "")) or "sheet"  # noqa: E731
-    sheets = {s.number: out / f"{stem(s.number)}.svg" for s in model.sheets}
+    from .cli import _file_stem  # the names the build gave the sheets
+
+    sheets = {s.number: out / f"{_file_stem(s.number)}.svg" for s in model.sheets}
     from .legend import legend_number, wanted
     from .profile import Profile
 

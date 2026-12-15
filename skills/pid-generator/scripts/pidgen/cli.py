@@ -31,6 +31,7 @@ import argparse
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -47,8 +48,16 @@ from .sheet import SheetBuilder
 CROP_GRID = (3, 2)   # columns x rows over the drawing area
 
 
+# Letters that Unicode does not split into a base letter and an accent, spelled out instead of lost
+_SPELLED = str.maketrans({"æ": "ae", "Æ": "AE", "ø": "o", "Ø": "O", "å": "aa", "Å": "AA", "œ": "oe", "Œ": "OE",
+                          "ß": "ss", "ð": "d", "Ð": "D", "þ": "th", "Þ": "Th", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D"})
+
+
 def _file_stem(number: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "", number.replace("&", "")) or "sheet"
+    """A file name from a sheet number or a title: "Kølevand" gives "Kolevand", "Vérin" gives "Verin"."""
+    s = unicodedata.normalize("NFKD", number.replace("&", "").translate(_SPELLED))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^A-Za-z0-9._-]+", "", s) or "sheet"
 
 
 def _crops(png, out_dir, stem, geometry, width):
@@ -214,17 +223,7 @@ def build(model_path, out, profile_name=None, render=True, width=3400) -> int:
     md.append("")
     # The verdict goes first: a reader of review.md sees at once whether the set may be delivered.
     open_tiles = signoff.write(out, all_crops) if render and all_crops else None
-    if blocking:
-        status = (f"**Status: NOT DELIVERABLE.** {blocking} blocking finding(s) below. Fix every one, build again, "
-                  "then do the visual review.")
-    elif open_tiles:
-        status = (f"**Status: checks clean, visual review open.** {open_tiles} close-up(s) in `{signoff.FILE}` are "
-                  "not yet marked clean. Look at each one; `python -m pidgen signoff` must pass before delivery.")
-    elif open_tiles is None:
-        status = "**Status: checks clean; no close-ups were made, so the visual review cannot be signed off.**"
-    else:
-        status = "**Status: checks clean and every close-up signed off.**"
-    md[3:3] = [status, ""]
+    md[3:3] = [signoff.status(blocking, open_tiles), ""]
     (out / "review.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
 
     print(f"model: {len(errors)} errors, {len(findings) - len(errors)} warnings")

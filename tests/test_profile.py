@@ -16,6 +16,12 @@ def prof():
     return Profile.load("isa-ansi-d")
 
 
+@pytest.mark.parametrize("code", ["SW", "DHS", "DHR"])
+def test_seawater_and_district_heating_have_service_codes(prof, code):
+    # A seawater cooler or a district heating substation could not be drawn without LIN-01 errors.
+    assert code in prof.services
+
+
 def _line(**kw):
     base = dict(seq="1001", size=3, service="PL", spec="B1A", fluid="X", to="a:b")
     base.update(kw)

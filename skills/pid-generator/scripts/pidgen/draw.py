@@ -36,6 +36,7 @@ equipment -> external pipes -> equipment details -> balloons and valves last
 """
 
 import os
+import shutil
 import sys
 
 try:
@@ -911,21 +912,43 @@ class PID:
 
 
 # ------------------------------------------------------------------ rendering
+CHROME_ENV = "PIDGEN_CHROME"
+BROWSERS = ("chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+            "msedge", "microsoft-edge", "chrome-headless-shell")
+
+
 def _chrome():
-    """First Chrome or Edge on this machine, or None."""
+    """First Chrome, Edge or Chromium on this machine, or None: the one PIDGEN_CHROME names,
+    then the usual install folders, for the machine and for the user, then the browsers on PATH."""
+    named = os.environ.get(CHROME_ENV)
+    if named and os.path.isfile(named):
+        return named
     pf = os.environ.get("ProgramFiles", r"C:\Program Files")
     pf86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    local = os.environ.get("LOCALAPPDATA")
     candidates = [
         os.path.join(pf, "Google", "Chrome", "Application", "chrome.exe"),
         os.path.join(pf86, "Google", "Chrome", "Application", "chrome.exe"),
         os.path.join(pf86, "Microsoft", "Edge", "Application", "msedge.exe"),
         os.path.join(pf, "Microsoft", "Edge", "Application", "msedge.exe"),
+    ]
+    if local:  # installed for this user only, with no administrator rights
+        candidates += [
+            os.path.join(local, "Google", "Chrome", "Application", "chrome.exe"),
+            os.path.join(local, "Microsoft", "Edge", "Application", "msedge.exe"),
+            os.path.join(local, "Chromium", "Application", "chrome.exe"),
+        ]
+    candidates += [
         "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ]
     for c in candidates:
         if os.path.isfile(c):
             return c
+    for name in BROWSERS:
+        found = shutil.which(name)
+        if found:
+            return found
     return None
 
 
@@ -971,6 +994,8 @@ def render(svg_path, png_path, width=1680):
             tried.append("chrome: produced no file")
         except Exception as e:
             tried.append(f"chrome: {e}")
+    elif os.environ.get(CHROME_ENV):
+        tried.append(f"chrome: {CHROME_ENV} is {os.environ[CHROME_ENV]}, which is not a file")
     else:
         tried.append("chrome: not found")
 
@@ -986,7 +1011,8 @@ def render(svg_path, png_path, width=1680):
         "No renderer available. Install one of:\n"
         "  pip install cairosvg      (needs native Cairo; usually fails on Windows)\n"
         "  pip install svglib reportlab   (pure Python; drops arrowheads)\n"
-        "or install Chrome or Edge, which this function will find automatically.\n"
+        "or install Chrome, Edge or Chromium, which this function finds in the usual folders and on PATH,\n"
+        f"or set {CHROME_ENV} to the full path of one (chrome-headless-shell works too).\n"
         "Tried:\n  " + "\n  ".join(tried))
 
 

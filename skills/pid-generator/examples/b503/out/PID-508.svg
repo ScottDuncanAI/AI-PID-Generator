@@ -193,11 +193,9 @@
 <g data-line="5603" data-item="1" data-kind="check_valve" data-s="143.3" data-leg="0" data-at="950.0,1295.5">
 <g transform="matrix(0,-1,1,-0,918.00,1319.47)"><g transform="translate(0,0)" data-symbol="valves/check"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
-  <line xmlns="http://www.w3.org/2000/svg" x1="24" y1="32" x2="31" y2="28.6" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="5603" data-item="2" data-kind="tee" data-s="200.0" data-leg="0" data-at="950.0,1238.8">
@@ -215,11 +213,10 @@
 <g data-line="5603" data-item="5" data-kind="check_valve" data-s="830.0" data-leg="0" data-at="518.8,1040.0">
 <g transform="matrix(-1,0,-0,1,542.80,1008.00)"><g transform="translate(0,0)" data-symbol="valves/check-lift"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
   <line xmlns="http://www.w3.org/2000/svg" x1="27" y1="25" x2="27" y2="39" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="5603" data-item="6" data-kind="spec_break" data-s="930.0" data-leg="0" data-at="418.8,1040.0">
@@ -246,11 +243,9 @@
 <g data-line="5603D" data-item="1" data-kind="check_valve" data-s="196.7" data-leg="0" data-at="1350.0,1242.1">
 <g transform="matrix(0,-1,1,-0,1318.00,1266.13)"><g transform="translate(0,0)" data-symbol="valves/check"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
-  <line xmlns="http://www.w3.org/2000/svg" x1="24" y1="32" x2="31" y2="28.6" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="5603D" data-item="2" data-kind="tee" data-s="280.0" data-leg="0" data-at="1350.0,1158.8">

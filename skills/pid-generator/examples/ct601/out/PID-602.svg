@@ -286,11 +286,9 @@
 <g data-line="6201" data-item="1" data-kind="check_valve" data-s="116.7" data-leg="0" data-at="360.0,1422.1">
 <g transform="matrix(0,-1,1,-0,328.00,1446.13)"><g transform="translate(0,0)" data-symbol="valves/check"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
-  <line xmlns="http://www.w3.org/2000/svg" x1="24" y1="32" x2="31" y2="28.6" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="6201" data-item="2" data-kind="tee" data-s="160.0" data-leg="0" data-at="360.0,1378.8">
@@ -305,11 +303,10 @@
 <g data-line="6201" data-item="4" data-kind="check_valve" data-s="884.8" data-leg="0" data-at="294.0,720.0">
 <g transform="matrix(-1,0,-0,1,318.00,688.00)"><g transform="translate(0,0)" data-symbol="valves/check-lift"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
   <line xmlns="http://www.w3.org/2000/svg" x1="27" y1="25" x2="27" y2="39" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="6201B" data-item="0" data-kind="psv" data-s="64.0" data-leg="0" data-at="424.0,1378.8" data-tag="PSV-621">
@@ -368,11 +365,9 @@
 <g data-line="6202" data-item="1" data-kind="check_valve" data-s="116.7" data-leg="0" data-at="910.0,1422.1">
 <g transform="matrix(0,-1,1,-0,878.00,1446.13)"><g transform="translate(0,0)" data-symbol="valves/check"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
-  <line xmlns="http://www.w3.org/2000/svg" x1="24" y1="32" x2="31" y2="28.6" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="6202" data-item="2" data-kind="tee" data-s="160.0" data-leg="0" data-at="910.0,1378.8">
@@ -387,11 +382,10 @@
 <g data-line="6202" data-item="4" data-kind="check_valve" data-s="1302.3" data-leg="0" data-at="546.5,600.0">
 <g transform="matrix(-1,0,-0,1,570.53,568.00)"><g transform="translate(0,0)" data-symbol="valves/check-lift"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
   <line xmlns="http://www.w3.org/2000/svg" x1="27" y1="25" x2="27" y2="39" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="6202B" data-item="0" data-kind="psv" data-s="64.0" data-leg="0" data-at="974.0,1378.8" data-tag="PSV-622">
@@ -450,11 +444,9 @@
 <g data-line="6203" data-item="1" data-kind="check_valve" data-s="116.7" data-leg="0" data-at="1460.0,1422.1">
 <g transform="matrix(0,-1,1,-0,1428.00,1446.13)"><g transform="translate(0,0)" data-symbol="valves/check"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
-  <line xmlns="http://www.w3.org/2000/svg" x1="24" y1="32" x2="31" y2="28.6" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="6203" data-item="2" data-kind="tee" data-s="160.0" data-leg="0" data-at="1460.0,1378.8">
@@ -469,11 +461,10 @@
 <g data-line="6203" data-item="4" data-kind="check_valve" data-s="1748.9" data-leg="0" data-at="769.9,480.0">
 <g transform="matrix(-1,0,-0,1,793.87,448.00)"><g transform="translate(0,0)" data-symbol="valves/check-lift"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" fill="currentColor" />
   <line xmlns="http://www.w3.org/2000/svg" x1="27" y1="25" x2="27" y2="39" stroke-width="2.6" />
-  <g xmlns="http://www.w3.org/2000/svg" stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11" />
-    <path d="M27,8 L32,11 L27,14" fill="none" />
-  </g>
+  <line xmlns="http://www.w3.org/2000/svg" x1="16" y1="11" x2="30" y2="11" />
+  <path xmlns="http://www.w3.org/2000/svg" d="M27,8 L32,11 L27,14" fill="none" />
 </g></g></g>
 </g>
 <g data-line="6203B" data-item="0" data-kind="psv" data-s="64.0" data-leg="0" data-at="1524.0,1378.8" data-tag="PSV-623">
