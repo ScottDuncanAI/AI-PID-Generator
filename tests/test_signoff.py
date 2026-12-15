@@ -78,6 +78,31 @@ def test_connector_pairs_are_information_not_findings(tmp_path):
     assert signoff.blocking_in_review(_out(tmp_path)) == []
 
 
+def test_signoff_brings_the_status_in_review_md_up_to_date(tmp_path):
+    # The build writes the status before anyone has looked; it used to say "review open" for good.
+    review = CLEAN_REVIEW.replace("# Review\n\n", "# Review\n\nModel: `m.json`\n" + signoff.status(0, 2) + "\n\n")
+    out = _out(tmp_path, review=review)
+    _mark_all(out, "defects: tag under the line")
+    signoff.main([str(out)])
+    assert "2 close-up(s)" in (out / "review.md").read_text(encoding="utf-8")
+    _mark_all(out)
+    assert signoff.main([str(out)]) == 0
+    text = (out / "review.md").read_text(encoding="utf-8")
+    assert signoff.status(0, 0) in text and "visual review open" not in text
+    assert text.replace(signoff.status(0, 0), signoff.status(0, 2)) == review   # nothing else is touched
+    (out / "review" / "PID-101-D8-C6.png").write_bytes(b"redrawn")              # its verdict no longer holds
+    assert signoff.main([str(out)]) == 1
+    assert signoff.status(0, 1) in (out / "review.md").read_text(encoding="utf-8")
+
+
+def test_signoff_leaves_a_not_deliverable_status_alone(tmp_path):
+    review = CLEAN_REVIEW.replace("# Review\n\n", "# Review\n\n" + signoff.status(3, 2) + "\n\n")
+    out = _out(tmp_path, review=review)
+    _mark_all(out)
+    signoff.main([str(out)])
+    assert (out / "review.md").read_text(encoding="utf-8") == review
+
+
 def test_no_close_ups_is_not_a_sign_off(tmp_path):
     out = _out(tmp_path, crops=())
     assert any("no close-ups" in p for p in signoff.check(out))

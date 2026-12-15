@@ -75,6 +75,48 @@ def write(out: Path, crops: list[str]) -> int:
     return open_
 
 
+def status(blocking: int, open_tiles: int | None) -> str:
+    """The status line at the top of review.md: whether the set may be delivered, and if not, what is left.
+    ``open_tiles`` is the number of close-ups not marked clean, or None when no close-ups were made."""
+    if blocking:
+        return (f"**Status: NOT DELIVERABLE.** {blocking} blocking finding(s) below. Fix every one, build again, "
+                "then do the visual review.")
+    if open_tiles:
+        return (f"**Status: checks clean, visual review open.** {open_tiles} close-up(s) in `{FILE}` are "
+                "not yet marked clean. Look at each one; `python -m pidgen signoff` must pass before delivery.")
+    if open_tiles is None:
+        return "**Status: checks clean; no close-ups were made, so the visual review cannot be signed off.**"
+    return "**Status: checks clean and every close-up signed off.**"
+
+
+#: The status lines that depend on the verdicts alone, which the reviewer changes after the build
+_REVIEWED = ("**Status: checks clean, visual review open.**", "**Status: checks clean and every close-up signed off.**")
+
+
+def refresh_status(out: Path) -> bool:
+    """Bring the status line of review.md up to date with the verdicts in the sign-off file. The build
+    writes the line before anyone has looked at a close-up, so without this it says the review is open
+    after every close-up has been marked clean. A blocking finding needs a new build, so that line is
+    left as it is. A close-up that is missing or has changed since its verdict counts as not reviewed,
+    as it does in check(). Returns whether the line changed."""
+    f = out / "review.md"
+    entries = read(out)
+    if not f.exists() or not entries:
+        return False
+    lines = f.read_text(encoding="utf-8").split("\n")
+    rev = out / "review"
+    new = status(0, sum(verdict != "clean" or not (rev / name).exists() or _digest(rev / name) != digest
+                        for name, (digest, verdict) in entries.items()))
+    for i, line in enumerate(lines):
+        if line.startswith(_REVIEWED):
+            if line == new:
+                return False
+            lines[i] = new
+            f.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+            return True
+    return False
+
+
 def blocking_in_review(out: Path) -> list[str]:
     """Blocking findings recorded in review.md: anything listed under a sheet's builder, drawing or layout
     heading, or under the set."""
@@ -121,6 +163,8 @@ def main(argv=None) -> int:
                                              "close-up has been reviewed and marked clean.")
     ap.add_argument("out", help="the build's output folder")
     a = ap.parse_args(argv)
+    if refresh_status(Path(a.out)):
+        print("review.md: status brought up to date with the verdicts")
     problems = check(Path(a.out))
     if problems:
         print(f"NOT DELIVERABLE: {len(problems)} open item(s)")

@@ -68,7 +68,7 @@ Work in this order:
    ```
    python -m pidgen signoff out/
    ```
-   It fails while any sheet has a blocking finding or any close-up is not `clean`. Never say a set is reviewed, finished or ready while it fails, and never ship an example whose verdicts are still `pending` (a test checks the shipped examples). Then give the user:
+   It fails while any sheet has a blocking finding or any close-up is not `clean`, and it brings the status line of `review.md` up to date with your verdicts. Never say a set is reviewed, finished or ready while it fails, and never ship an example whose verdicts are still `pending` (a test checks the shipped examples). Then give the user:
    - the set: the SVG sheets and `<title>-set.pdf`
    - `model.json`, the source of everything else
    - `<title>.dexpi.xml`, and what DEXPI could not carry (the Outputs section of `review.md`: valve positions, set pressures, insulation codes are listed there, not lost)

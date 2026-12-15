@@ -1,7 +1,7 @@
 # Review: TK-101 Hydrolysate hold tank and transfer pumps
 
 Model: `../../example outputs/tk101/model.json`
-**Status: checks clean, visual review open.** 6 close-up(s) in `visual-review.md` are not yet marked clean. Look at each one; `python -m pidgen signoff` must pass before delivery.
+**Status: checks clean and every close-up signed off.**
 
 
 ## 1. Engineering practices (check_model)
