@@ -31,6 +31,7 @@ import argparse
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -47,8 +48,16 @@ from .sheet import SheetBuilder
 CROP_GRID = (3, 2)   # columns x rows over the drawing area
 
 
+# Letters that Unicode does not split into a base letter and an accent, spelled out instead of lost
+_SPELLED = str.maketrans({"æ": "ae", "Æ": "AE", "ø": "o", "Ø": "O", "å": "aa", "Å": "AA", "œ": "oe", "Œ": "OE",
+                          "ß": "ss", "ð": "d", "Ð": "D", "þ": "th", "Þ": "Th", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D"})
+
+
 def _file_stem(number: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "", number.replace("&", "")) or "sheet"
+    """A file name from a sheet number or a title: "Kølevand" gives "Kolevand", "Vérin" gives "Verin"."""
+    s = unicodedata.normalize("NFKD", number.replace("&", "").translate(_SPELLED))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^A-Za-z0-9._-]+", "", s) or "sheet"
 
 
 def _crops(png, out_dir, stem, geometry, width):

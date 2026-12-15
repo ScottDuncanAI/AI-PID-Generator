@@ -240,3 +240,25 @@ def test_build_command_counts_blocking_findings(tmp_path):
     m = tmp_path / "model.json"
     m.write_text(json.dumps(d), encoding="utf-8")
     assert cli.build(m, tmp_path / "out", render=False) >= 1
+
+
+@pytest.mark.parametrize("text, stem", [
+    ("P&ID-101", "PID-101"),             # the names the examples ship with do not change
+    ("PID-603", "PID-603"),
+    ("Kølevand", "Kolevand"),            # æ, ø and å used to vanish: "Klevand"
+    ("Ærø-Å1", "AEro-AA1"),
+    ("Vérin à gaz", "Verinagaz"),
+    ("ø & å", "oaa"),
+    ("—", "sheet"),
+])
+def test_file_names_spell_out_letters_instead_of_dropping_them(text, stem):
+    assert cli._file_stem(text) == stem
+
+
+def test_build_names_files_after_a_title_with_danish_letters(tmp_path):
+    d = json.loads(TK101.read_text(encoding="utf-8"))
+    d["title"] = "Kølevandstank TK-101"
+    m = tmp_path / "model.json"
+    m.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    cli.build(m, tmp_path / "out", render=False)
+    assert (tmp_path / "out" / "Kolevandstank.dexpi.xml").exists()
