@@ -588,8 +588,10 @@
 <g data-loop="T-613" data-from="TT-613" data-to="TIC-613">
 <path d="M 2197.8,1002 L 1344,1002 L 1344,680 L 1326,680" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
+<g data-port="CT-601:signal" data-at="1137.1,899.8"/>
+<g data-port="CT-601:signal" data-at="1153.1,899.8"/>
 <g data-loop="T-613" data-from="TIC-613" data-to="CT-601">
-<path d="M 1274,680 L 1145.08,680 L 1145.08,899.33" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
+<path d="M 1274,680 L 1153.08,680 L 1153.08,899.784" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
 <g data-loop="A-641" data-from="SIG:AIC-641&gt;XV-617:from" data-to="XV-617">
 <path d="M 2388,1300 L 2370,1300 L 2370,1390 L 2323.8,1390 L 2323.8,1412" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
@@ -617,7 +619,7 @@
 <path d="M 1326,860 L 1416,860" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
 <g data-interlock-signal="I-602" data-from="I-602" data-to="CT-601">
-<path d="M 1450,826 L 1450,776 L 1145.08,776 L 1145.08,899.33" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
+<path d="M 1450,826 L 1450,776 L 1137.08,776 L 1137.08,899.784" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
 <text x="1190.0" y="1493.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="CT-601" data-owner="630.189,781,1269.81,1459">CT-601</text>
 <text x="2440.0" y="954.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="F-601" data-owner="2430,780,2570,920">F-601</text>

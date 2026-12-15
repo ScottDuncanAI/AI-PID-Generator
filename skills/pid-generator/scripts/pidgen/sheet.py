@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 import os
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -38,6 +39,8 @@ BALLOON_R = 26.0
 DIAMOND = {"instruments/bubble-sis": 15.0, "instruments/bubble-plc": 18.0}
 #: Height of a capital or a digit, as a share of the font size.
 CAP = 0.72
+#: Spacing of signals landing side by side on one actuator or machine: more than check_layout's LINE_GAP.
+SIGNAL_SPREAD = 16.0
 NOZZLE_STUB = 34.0
 CORNER_MARGIN = 40.0
 END_MARGIN = 44.0
@@ -247,6 +250,8 @@ class SheetBuilder:
         self.sig_runs: list[tuple] = []                            # (start, points) of signals drawn so far
         self.second_leads: list = []                               # (tag, lead end, dir, owner)
         self.item_ports: dict[str, dict] = {}                      # item tag -> ports (CV signal etc.)
+        self.item_in: dict[str, list] = {}                         # item tag -> where signals into it landed
+        self.sig_into: Counter = Counter()                         # item tag -> signals it takes
         self.legs: dict[str, list] = {}                            # line seq -> [points]
         self.placed: dict[str, list[Placed]] = {}
         self.label_at: dict[str, tuple] = {}                       # line seq -> (leg, s) reserved for its number
@@ -277,6 +282,12 @@ class SheetBuilder:
         # Second taps on nozzles, and those whose balloon is at a first tap on a nozzle, are only known now.
         self._second_leads()
         self._instruments()
+        # How many signals each valve actuator or machine takes, so that two of them land side by side. (Split
+        # per sheet, a final element can arrive as a loop's controller.)
+        into = {(lp.measurement, lp.controller) for lp in self.m.loops}
+        into |= {(lp.controller, f) for lp in self.m.loops for f in lp.final}
+        into |= {(il.id, t) for il in self.m.interlocks for t in il.effects}
+        self.sig_into = Counter(t for _, t in into)
         self._signal_connectors()
         self._loops()
         self._interlocks()
@@ -1025,7 +1036,10 @@ class SheetBuilder:
         if it.kind == "control_valve":
             act = symbol_for(it)[1] or "valves/actuators/diaphragm"
             sig = xf(symbols.actuator_anchor(body, act, "signal"))
-            self.item_ports[it.tag] = {"signal": symbols.Port(sig[0], sig[1], _dir_of(pl.n), "signal")}
+            dx, dy = symbols.actuator_offset(body, act)
+            self.item_ports[it.tag] = {"signal": symbols.Port(sig[0], sig[1], _dir_of(pl.n), "signal"),
+                                       "outline": [[xf((x + dx, y + dy)) for x, y in pts]
+                                                   for pts in symbols.outline(act)]}
             label = f"{it.tag} ({it.fail})" if it.fail else it.tag
             self._beside_actuator(pl, [label] + (["SIS"] if it.sis else []), reach_n)
         elif it.tag:
@@ -1622,6 +1636,12 @@ class SheetBuilder:
             self.issue(f"signal {a_tag} -> {b_tag}: {a_tag} is not drawn")
             return
         bports = [bport] if bport is not None else None
+        if bport is not None and self.sig_into.get(b_tag, 0) > 1:
+            # So does a valve actuator or a machine that takes two signals (a controller output and a trip):
+            # each lands on a point of its own, side by side across the face of the signal port.
+            if "spread" not in self.item_ports[b_tag]:
+                self.item_ports[b_tag]["spread"] = self._side_by_side(b_tag, self.sig_into[b_tag])
+            bports = [p for p in self.item_ports[b_tag]["spread"] if p not in self.item_in.get(b_tag, [])] or bports
         if bports is None:
             b = self.balloons.get(b_tag)
             if b is None:
@@ -1712,6 +1732,34 @@ class SheetBuilder:
         self.sig_dirs.setdefault(a_tag, {}).setdefault("out", set()).add(aport.dir)
         if b_tag in self.balloons and b_tag not in self.item_ports:
             self.sig_dirs.setdefault(b_tag, {}).setdefault("in", set()).add(bport.dir)
+        if b_tag in self.item_ports:
+            self.item_in.setdefault(b_tag, []).append(bport)
+
+    def _side_by_side(self, t, n):
+        """n points SIGNAL_SPREAD apart across the face of item t's signal port, each where a line in along the
+        port's direction meets the drawn outline of the actuator or machine. Just the port itself when they do
+        not all land on it."""
+        p = self.item_ports[t]["signal"]
+        polys = self.item_ports[t].get("outline") or self.eq_outline.get(t) or []
+        v = VEC[p.dir]
+        across = 0 if v[0] == 0 else 1          # the coordinate that moves along the face
+        out = []
+        for k in range(n):
+            d = (k - (n - 1) / 2) * SIGNAL_SPREAD
+            at = [p[0], p[1]]
+            at[across] += d
+            # the crossing furthest out along the port's direction, near the port itself
+            near = [c for c in symbols.outline_crossings(polys, "x" if across == 0 else "y", at[across])
+                    if abs(c - p[1 - across]) <= abs(d) + 2]
+            if not near:
+                return [p]
+            at[1 - across] = max(near, key=lambda c: c * v[1 - across]) + 0.5 * v[1 - across]   # on, not in
+            out.append(symbols.Port(at[0], at[1], p.dir, "signal"))
+        if t in self.eq_box:
+            # A machine's signal point lies outside its body box (a fan motor): say where the arrows land.
+            for q in out:
+                self.d.add(f'<g data-port="{esc(t)}:signal" data-at="{q[0]:.1f},{q[1]:.1f}"/>')
+        return out
 
     @staticmethod
     def _ports_by_preference(ports, target):

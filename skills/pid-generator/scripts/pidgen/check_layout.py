@@ -267,13 +267,15 @@ def collect(svg_path):
     sheet = (_num(vb[0]), _num(vb[1]), _num(vb[2]), _num(vb[3]))
 
     placed, texts, pipes, thin, ports = [], [], [], [], []
-    stemless, items = [], []
+    stemless, items, interlocks = [], [], set()
 
     def walk(node, chain, owner=None, to=None):
         for child in node:
             tag = child.tag.replace(f"{{{SVG_NS}}}", "")
             own = _owner(child) or owner
-            sig_to = child.get("data-to") if child.get("data-loop") else to
+            sig_to = child.get("data-to") if child.get("data-loop") or child.get("data-interlock-signal") else to
+            if child.get("data-interlock"):
+                interlocks.add(child.get("data-interlock"))
             if child.get("data-port") and child.get("data-at"):
                 ports.append((child.get("data-port"), tuple(_num(v) for v in child.get("data-at").split(","))))
             if child.get("data-equipment-item") and child.get("data-at"):
@@ -367,7 +369,7 @@ def collect(svg_path):
                         "signal": bool(dash),
                         # a coil or dip pipe: legitimately inside its equipment
                         "internal": child.get("data-internal") == "1",
-                        # the instrument a control signal goes to (loop signals only)
+                        # what a control signal or a trip goes to (loop and interlock signals only)
                         "to": to,
                         "arrow": bool(child.get("marker-end")),
                         "stroke": child.get("stroke"),
@@ -381,6 +383,7 @@ def collect(svg_path):
     collect.ports = ports
     collect.stemless = stemless
     collect.items = items
+    collect.interlocks = interlocks
     return placed, texts, pipes, thin, sheet
 
 
@@ -836,9 +839,10 @@ def find(svg_path, border=20.0):
                                 f"leaves there - bring it in on another side")
                 break
 
-    # 11d. two control signals into one instrument on the same side, merged over their last stretch: a
-    #      measurement and a remote setpoint drawn as one arrow cannot be told apart. (Interlock causes
-    #      gather on a bus, and a valve has only the one signal port.)
+    # 11d. two signals into one instrument, valve actuator or machine, merged over their last stretch: a
+    #      measurement and a remote setpoint, or a controller output and a trip, drawn as one arrow cannot be
+    #      told apart. (Interlock causes gather on a bus.)
+    ilocks = getattr(collect, "interlocks", set())
     seen = set()
     for i, s1 in enumerate(sigs_all):
         for s2 in sigs_all[i + 1:]:
@@ -848,10 +852,11 @@ def find(svg_path, border=20.0):
                 continue
             a0, a1 = s1["pts"][-2], s1["pts"][-1]
             b0, b1 = s2["pts"][-2], s2["pts"][-1]
-            if _along(a0, a1, b0, b1, 1.0, 6.0) and _bubble_at(a1):
+            if _along(a0, a1, b0, b1, 1.0, 6.0) and s1["to"] not in ilocks:
                 seen.add(s1["to"])
+                where = "side of the balloon" if _bubble_at(a1) else "point of the actuator or machine"
                 findings.append(f"two signals arrive at {s1['to']} merged into one at ({a1[0]:.0f},{a1[1]:.0f}) - "
-                                f"bring each in on its own side of the balloon")
+                                f"bring each in on its own {where}")
 
     # 11b. two signals running side by side: a reader cannot tell which goes where. Signals that leave
     #      one balloon, or arrive at one, may share a trunk, as a bus does.

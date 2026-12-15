@@ -293,6 +293,45 @@ def test_layout_check_catches_a_relief_valve_upside_down(tmp_path):
     assert sheet("-1,0,0,-1,230,250")           # turned half round: bonnet down
 
 
+def test_a_trip_and_a_control_signal_land_apart_on_one_actuator_or_machine(tmp_path):
+    # A trip and a controller output into the same fan motor (CT-601) ran down the same last stretch into the
+    # one signal point, and read as a single arrow. Here LIC-101 also drives P-101A, which I-102 trips, and
+    # I-101 also closes LV-101, which LIC-101 drives.
+    d = load(TK101).model_dump(by_alias=True, exclude_none=True)
+    next(lp for lp in d["loops"] if lp["id"] == "L-101")["final"].append("P-101A")
+    next(il for il in d["interlocks"] if il["id"] == "I-101")["effects"].append("LV-101")
+    model = PidModel.model_validate(d)
+    b = SheetBuilder(model, Profile.load(model.profile))
+    svg = tmp_path / "sheet.svg"
+    b.save(svg)
+    text = svg.read_text(encoding="utf-8")
+    for tag in ("LV-101", "P-101A"):
+        ends = [tuple(float(v) for v in re.findall(r"-?[\d.]+", m)[-2:])
+                for m in re.findall(rf'data-to="{tag}">\s*<path d="([^"]+)"', text)]
+        assert len(ends) == 2
+        assert abs(ends[0][0] - ends[1][0]) + abs(ends[0][1] - ends[1][1]) > 14, (tag, ends)
+    findings, _ = check_layout.find(str(svg))
+    assert not [f for f in findings if "merged" in f or "lands on nothing" in f]
+
+
+def test_layout_check_catches_two_signals_merged_into_one_actuator(tmp_path):
+    from pidgen import symbols
+    valve = symbols.compose("valves/bodies/globe", "valves/actuators/diaphragm")
+    def sheet(x2):
+        svg = tmp_path / "merged.svg"
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">'
+                       f'<g transform="translate(176,200)">{valve}</g>'
+                       '<g data-loop="L-1" data-from="LIC-1" data-to="LV-1"><path d="M 100,100 L 200,100 L 200,200" '
+                       'stroke="#000" stroke-dasharray="7,5.5" fill="none" marker-end="url(#aSig)"/></g>'
+                       f'<g data-interlock-signal="I-1" data-from="I-1" data-to="LV-1"><path d="M 300,120 L {x2},120 '
+                       f'L {x2},200" stroke="#000" stroke-dasharray="7,5.5" fill="none" marker-end="url(#aSig)"/></g>'
+                       '</svg>', encoding="utf-8")
+        return [f for f in check_layout.find(str(svg))[0] if "merged" in f]
+
+    assert sheet(200)                                  # the trip runs down the controller's last stretch
+    assert not sheet(216)                              # each lands on its own point
+
+
 def test_null_layout_coordinate_lines_up_with_the_other_end(built):
     model, _, b, _ = built
     leg = b.legs["2001"][0]

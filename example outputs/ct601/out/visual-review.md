@@ -19,7 +19,7 @@ hash: a34e140135eda920
 verdict: clean
 
 ## PID-601-D6-C4.png
-hash: fba104dd6d34c365
+hash: 8efc66da8019fea0
 verdict: clean
 
 ## PID-601-D4-C2.png
