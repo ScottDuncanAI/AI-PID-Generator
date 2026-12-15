@@ -12,7 +12,7 @@ import pytest
 
 from conftest import EXAMPLES, three_way_mixing
 from pidgen import check_drawing, check_layout, cli, furniture
-from pidgen.model import load
+from pidgen.model import PidModel, load
 from pidgen.profile import Profile
 from pidgen.sheet import SheetBuilder, _seg_cross, _side_normal
 
@@ -190,6 +190,20 @@ def test_a_line_ends_on_the_third_port_of_a_three_way_valve(tmp_path):
     # and a line that misses port C is caught
     moved = _tamper(svg, tmp_path, f'data-end="{end}"', f'data-end="{cx + 40:.1f},{cy:.1f}"')
     assert "DRW-02" in _codes(model, moved, profile)
+
+
+@pytest.mark.parametrize("tag, drawn", [("LT-101", True), ("PDT-999", False)])
+def test_a_second_tap_on_a_nozzle_runs_its_lead_or_says_why_not(tag, drawn):
+    # Nozzle taps were placed after the second leads were run, so a second tap on a nozzle was dropped unsaid.
+    d = load(TK101).model_dump(by_alias=True, exclude_none=True)
+    tank = next(e for e in d["equipment"] if e["tag"] == "TK-101")
+    tank["nozzles"].append({"id": "N16", "service": "instrument", "side": "right", "pos": 0.58,
+                            "items": [{"kind": "tap", "tag": tag, "root": "ball", "second_tap": True}]})
+    model = PidModel.model_validate(d)
+    b = SheetBuilder(model, Profile.load(model.profile))
+    text = b.build()
+    assert (f'data-impulse="{tag}"' in text) == drawn
+    assert any(f"second tap of {tag}" in x for x in b.issues) != drawn
 
 
 def test_null_layout_coordinate_lines_up_with_the_other_end(built):

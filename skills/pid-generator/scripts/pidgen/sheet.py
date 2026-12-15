@@ -265,10 +265,12 @@ class SheetBuilder:
             self._draw_pipe(ln)
         for ln in lines:
             self._draw_items(ln)
-        self._second_leads()
+        self._second_leads(final=False)
         for e in equipment:
             self._nozzle_items(e)
             self._tray_labels(e)
+        # Second taps on nozzles, and those whose balloon is at a first tap on a nozzle, are only known now.
+        self._second_leads()
         self._instruments()
         self._signal_connectors()
         self._loops()
@@ -1298,14 +1300,19 @@ class SheetBuilder:
             return
         self.issue(f"{owner}: side item kind '{it.kind}' is not drawn")
 
-    def _second_leads(self):
+    def _second_leads(self, final=True):
         """Run each second impulse lead to its instrument's balloon. Straight in when the balloon sits
         in line with the tap and its facing side is free (a DP transmitter between its two legs);
-        otherwise out past the tap and round to the side of the balloon that faces it."""
+        otherwise out past the tap and round to the side of the balloon that faces it. Unless ``final``,
+        a lead whose balloon is not drawn yet waits for the next call."""
+        waiting = []
         for tag, C, b, owner in self.second_leads:
             ports = self.balloons.get(tag)
             if not ports:
-                self.issue(f"{owner}: second tap of {tag} has no balloon at a first tap to join", C)
+                if final:
+                    self.issue(f"{owner}: second tap of {tag} has no balloon at a first tap to join", C)
+                else:
+                    waiting.append((tag, C, b, owner))
                 continue
             c = ports["center"]
             facing = _dir_of((-b[0], -b[1]))
@@ -1334,6 +1341,7 @@ class SheetBuilder:
                            f'stroke-width="1.2"/>' for p, q in zip(pts, pts[1:]))
             self.d.add(f'<g data-impulse="{esc(tag)}">{segs}</g>')
             ports.pop(side, None)
+        self.second_leads = waiting
 
     def _small_valve(self, body_type, P, b, n_side, scale):
         body, act = VALVE_BODIES.get(body_type, VALVE_BODIES["gate"])
