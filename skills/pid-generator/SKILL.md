@@ -16,7 +16,7 @@ The commands below run the `pidgen` package in `scripts/`. Before the first one,
 - **In the downloaded repository** (a `pyproject.toml` two folders above this file): from that folder, `python -m pip install -e ".[render]"`.
 - **A copy of this skill folder on its own** (for example in `~/.claude/skills/`): `python -m pip install lxml openpyxl pydantic pypdf cairosvg pillow svglib pymupdf`, then run every `python -m pidgen` command with `PYTHONPATH` set to this folder's `scripts/`.
 
-Rendering the PNG, PDF and close-ups uses cairosvg when the native Cairo library is present, and otherwise headless Chrome or Edge. Put each job in its own folder (`projects/<name>/` in the repository), never inside this skill folder.
+Rendering the PNG, PDF and close-ups uses cairosvg when the native Cairo library is present, and otherwise headless Chrome, Edge or Chromium, found in the usual install folders or on PATH; set `PIDGEN_CHROME` to the browser's full path if it is somewhere else. Put each job in its own folder (`projects/<name>/` in the repository), never inside this skill folder.
 
 ## Designing a P&ID model
 
