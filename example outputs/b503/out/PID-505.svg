@@ -588,9 +588,9 @@
 <g data-loop="T-564" data-from="TIC-564" data-to="TV-564">
 <path d="M 2050,1734 L 2050,1456.68 L 2230,1456.68 L 2230,1474.68" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
-<text x="550.0" y="1048.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="V-505" data-owner="360,715.417,740,1364.58" data-inside="1">V-505</text>
+<text x="526.2" y="1048.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="V-505" data-owner="360,715.417,740,1364.58" data-inside="1">V-505</text>
 <text x="1130.0" y="1667.9" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="E-505" data-owner="1090,1386.13,1410,1633.87">E-505</text>
-<text x="1800.0" y="1408.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="TK-505" data-owner="1671.22,1180,1928.78,1620" data-inside="1">TK-505</text>
+<text x="1783.9" y="1408.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="TK-505" data-owner="1671.22,1180,1928.78,1620" data-inside="1">TK-505</text>
 <g data-furniture="equipment-strip">
 <text x="550" y="126" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-strip="V-505">V-505</text>
 <line x1="430" y1="136" x2="670" y2="136" stroke="#000000" stroke-width="1.4"/>

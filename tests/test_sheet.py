@@ -332,6 +332,24 @@ def test_layout_check_catches_two_signals_merged_into_one_actuator(tmp_path):
     assert not sheet(216)                              # each lands on its own point
 
 
+@pytest.mark.parametrize("box", [None, (90, 160), (24, 60)])
+def test_a_vessel_tag_sits_on_the_shell(tmp_path, box):
+    # The tag was centred on the symbol's box, which on a vertical vessel runs on past the shell for the side
+    # nozzles, so it sat off to one side; on a small vessel (a membrane expansion vessel) it crossed the wall.
+    d = load(TK101).model_dump(by_alias=True, exclude_none=True)
+    if box:
+        next(e for e in d["equipment"] if e["tag"] == "TK-101")["box"] = list(box)
+    model = PidModel.model_validate(d)
+    b = SheetBuilder(model, Profile.load(model.profile))
+    text = b.build()
+    m = re.search(r'<text x="([\d.]+)" y="[\d.]+" font-size="([\d.]+)"[^>]*data-equipment-tag="TK-101"', text)
+    x, size = float(m.group(1)), float(m.group(2))
+    sx0, _, sx1, _ = b.eq_shell["TK-101"]
+    assert x == pytest.approx((sx0 + sx1) / 2, abs=0.1)
+    assert size >= 11                                       # however narrow the shell, the tag stays readable
+    assert size == 11 or len("TK-101") * size * 0.6 <= sx1 - sx0 - 12 + 0.5
+
+
 def test_null_layout_coordinate_lines_up_with_the_other_end(built):
     model, _, b, _ = built
     leg = b.legs["2001"][0]

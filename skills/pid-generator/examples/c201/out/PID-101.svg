@@ -536,7 +536,7 @@
 <g data-interlock-signal="I-203" data-from="I-203" data-to="SIG:I-203&gt;XV-213:to">
 <path d="M 1216,860 L 1032,860" fill="none" stroke="#000000" stroke-width="1.35" stroke-linejoin="round" stroke-dasharray="7,5.5" marker-end="url(#aSig)"/>
 </g>
-<text x="1650.0" y="1238.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="C-201" data-owner="1460.18,795,1839.82,1665" data-inside="1">C-201</text>
+<text x="1642.1" y="1238.0" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-equipment-tag="C-201" data-owner="1460.18,795,1839.82,1665" data-inside="1">C-201</text>
 <g data-furniture="equipment-strip">
 <text x="1650" y="126" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle" data-strip="C-201">C-201</text>
 <line x1="1530" y1="136" x2="1770" y2="136" stroke="#000000" stroke-width="1.4"/>

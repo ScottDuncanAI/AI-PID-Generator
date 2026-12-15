@@ -43,7 +43,7 @@ hash: 5fc6e15b0c630d55
 verdict: clean
 
 ## PID-502-D6-C4.png
-hash: 6a33c777cd4fad5f
+hash: e4486509dc8f218c
 verdict: clean
 
 ## PID-502-D4-C2.png
@@ -111,7 +111,7 @@ hash: 8970c38b3791710d
 verdict: clean
 
 ## PID-505-D8-C6.png
-hash: e3ef5b15132aa008
+hash: 31024163226dc706
 verdict: clean
 
 ## PID-505-D6-C4.png
@@ -123,15 +123,15 @@ hash: aa41ded4cbbe9334
 verdict: clean
 
 ## PID-505-B8-A6.png
-hash: 9f6ac94f0c4b2210
+hash: 3f9bf144f7c6236f
 verdict: clean
 
 ## PID-505-B6-A4.png
-hash: 2cfda69a292f5d51
+hash: 9b0f49fab85bd956
 verdict: clean
 
 ## PID-505-B4-A2.png
-hash: 6d24cdab4bd1f172
+hash: b802d5133135eef9
 verdict: clean
 
 ## PID-506-D8-C6.png

@@ -238,6 +238,7 @@ class SheetBuilder:
         self.issues: list[str] = []
         self.ports: dict[tuple[str, str], symbols.Port] = {}     # (equipment, nozzle) -> port
         self.eq_box: dict[str, tuple] = {}
+        self.eq_shell: dict[str, tuple] = {}                       # tag -> straight shell (x0, y0, x1, y1)
         #: the visible wall of each piece of equipment, in sheet units
         self.eq_outline: dict[str, list] = {}
         self.eq_signal: dict[str, "symbols.Port"] = {}
@@ -351,6 +352,7 @@ class SheetBuilder:
             at, scale = symbols.fit(sid, box)
             box = (at[0], at[1], at[0] + sw * scale, at[1] + sh * scale)
         self.eq_box[e.tag] = box
+        self.eq_shell[e.tag] = shell
         # Nozzles: a symbol anchor of the same name, otherwise a nozzle drawn on the shell.
         by_side: dict[str, list] = {}
         for nz in e.nozzles:
@@ -1978,7 +1980,14 @@ class SheetBuilder:
                     if all(abs(cx + dx - x) > half for x in below):
                         cx += dx
                         break
+            fs = 22.0
             if inside:
+                # On the shell, not on the middle of the symbol's box: a vertical vessel's box runs on past the
+                # shell to make room for its side nozzles. Smaller when the shell is narrower than the tag, but
+                # never smaller than an alarm letter.
+                sx0, _, sx1, _ = self.eq_shell.get(e.tag, (x0, y0, x1, y1))
+                cx = (sx0 + sx1) / 2
+                fs = round(max(11.0, min(fs, fs * (sx1 - sx0 - 12) / text_width(e.tag, fs, True))), 1)
                 # Clear of the symbol's dashed liquid level line, which would strike the tag through.
                 sid = e.symbol or DEFAULT_SYMBOL.get(e.kind)
                 lv = symbols.liquid_level(sid) if sid else None
@@ -1987,7 +1996,7 @@ class SheetBuilder:
                     if ty - 18 < ly < ty + 6:   # the line would cross the letters (cap height above the baseline)
                         ty = ly - 12
             extra = ' data-inside="1"' if inside else ""
-            d.add(f'<text x="{cx:.1f}" y="{ty:.1f}" font-size="22" font-weight="bold" fill="{INK}" '
+            d.add(f'<text x="{cx:.1f}" y="{ty:.1f}" font-size="{fs:g}" font-weight="bold" fill="{INK}" '
                   f'text-anchor="middle" data-equipment-tag="{esc(e.tag)}" data-owner="{x0:g},{y0:g},{x1:g},{y1:g}"{extra}>'
                   f'{esc(e.tag)}</text>')
         entries = []
