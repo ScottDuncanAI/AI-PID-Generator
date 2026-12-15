@@ -44,7 +44,10 @@
     "CA": "Combustion air",
     "FLG": "Flue gas",
     "RW": "Raw water",
-    "CBD": "Cooling tower blowdown"
+    "CBD": "Cooling tower blowdown",
+    "SW": "Seawater",
+    "DHS": "District heating supply",
+    "DHR": "District heating return"
   },
   "specs": {
     "A1A": {
