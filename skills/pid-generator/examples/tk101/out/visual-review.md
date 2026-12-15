@@ -19,7 +19,7 @@ hash: 7b8648432161e76f
 verdict: clean
 
 ## PID-101-D6-C4.png
-hash: e1b36e8117f1b064
+hash: e614232e991a6917
 verdict: clean
 
 ## PID-101-D4-C2.png
@@ -27,13 +27,13 @@ hash: 99481a7a681b61b1
 verdict: clean
 
 ## PID-101-B8-A6.png
-hash: b99229725fb0f3e7
+hash: c6a65fe9e7091351
 verdict: clean
 
 ## PID-101-B6-A4.png
-hash: 346c302dd316b814
+hash: 2dbc78cf7a7ef660
 verdict: clean
 
 ## PID-101-B4-A2.png
-hash: 743d7ae0d95b8060
+hash: 8e622ff5d25c9870
 verdict: clean

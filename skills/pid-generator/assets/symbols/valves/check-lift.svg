@@ -3,9 +3,9 @@
      data-symbol="valves/check-lift"
      data-anchor-inlet="4,32" data-anchor-outlet="44,32">
   <title>Check valve, lift or piston type</title>
-  <desc>Bowtie with the disc lifting square off the seat. Small lines, high pressure, and
-        services with frequent flow reversal. Flow is left to right; mirror to reverse. Do
-        not install in vertical downflow.</desc>
+  <desc>The check valve's bowtie, solid on the outlet half, with the disc lifting square off the
+        seat. Small lines, high pressure, and services with frequent flow reversal. Flow is left
+        to right, as the arrow shows; mirror to reverse. Do not install in vertical downflow.</desc>
   <style>
     /* Standalone preview only. scripts/symbols.py strips this on load; the sheet
        supplies one copy for the whole drawing. */
@@ -17,9 +17,8 @@
 
   <path d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff"/>
   <path d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff"/>
+  <path d="M44,21 L44,43 L24,32 Z" fill="currentColor"/>
   <line x1="27" y1="25" x2="27" y2="39" stroke-width="2.6"/>
-  <g stroke-width="1.2" class="pid-aid">
-    <line x1="16" y1="11" x2="30" y2="11"/>
-    <path d="M27,8 L32,11 L27,14" fill="none"/>
-  </g>
+  <line x1="16" y1="11" x2="30" y2="11"/>
+  <path d="M27,8 L32,11 L27,14" fill="none"/>
 </svg>

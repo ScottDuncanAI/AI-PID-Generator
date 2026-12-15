@@ -31,19 +31,19 @@ hash: 6325f2c8be2227a0
 verdict: clean
 
 ## PID-501-B6-A4.png
-hash: 1fad4b746e75386f
+hash: 27d36235dc6f8636
 verdict: clean
 
 ## PID-501-B4-A2.png
-hash: 3bed8abdcb0323a3
+hash: 67ceb8930a49207f
 verdict: clean
 
 ## PID-502-D8-C6.png
-hash: 1b871f84468ca08a
+hash: aef908b8e8cb0516
 verdict: clean
 
 ## PID-502-D6-C4.png
-hash: 6fc92e0a71c14368
+hash: 9545f6e25b4a9c74
 verdict: clean
 
 ## PID-502-D4-C2.png
@@ -59,7 +59,7 @@ hash: fa5819ed402445be
 verdict: clean
 
 ## PID-502-B4-A2.png
-hash: c7e38c0afef7cf8e
+hash: 8401e55e007e1813
 verdict: clean
 
 ## PID-503-D8-C6.png
@@ -67,11 +67,11 @@ hash: e57c5aec8023358f
 verdict: clean
 
 ## PID-503-D6-C4.png
-hash: 192fa7ed2ad1ff66
+hash: 85d02149c20bb154
 verdict: clean
 
 ## PID-503-D4-C2.png
-hash: 67d041cb1afd6a68
+hash: fa903059b3593438
 verdict: clean
 
 ## PID-503-B8-A6.png
@@ -79,7 +79,7 @@ hash: 009cea4e9d0bec87
 verdict: clean
 
 ## PID-503-B6-A4.png
-hash: 8c9a98d3206c540c
+hash: 05c61a0fb2dc08c0
 verdict: clean
 
 ## PID-503-B4-A2.png
@@ -111,7 +111,7 @@ hash: 8970c38b3791710d
 verdict: clean
 
 ## PID-505-D8-C6.png
-hash: 31024163226dc706
+hash: 0dabcaf66459635e
 verdict: clean
 
 ## PID-505-D6-C4.png
@@ -131,11 +131,11 @@ hash: 9b0f49fab85bd956
 verdict: clean
 
 ## PID-505-B4-A2.png
-hash: b802d5133135eef9
+hash: 9d5705f48e521b41
 verdict: clean
 
 ## PID-506-D8-C6.png
-hash: b33ec29f73f33380
+hash: 3538bff83d406501
 verdict: clean
 
 ## PID-506-D6-C4.png
@@ -147,11 +147,11 @@ hash: 239cb23323bf6ca0
 verdict: clean
 
 ## PID-506-B8-A6.png
-hash: 0e486b7e17f19990
+hash: 0ba5586ec48740ee
 verdict: clean
 
 ## PID-506-B6-A4.png
-hash: 9e3a9186ad0aa510
+hash: b6ed90aa08d61b9a
 verdict: clean
 
 ## PID-506-B4-A2.png
@@ -159,7 +159,7 @@ hash: 5f9e735c4b41f5d4
 verdict: clean
 
 ## PID-507-D8-C6.png
-hash: 13df91646f03a91f
+hash: 6389c398a6c1b63d
 verdict: clean
 
 ## PID-507-D6-C4.png
@@ -171,11 +171,11 @@ hash: 157c350a71387661
 verdict: clean
 
 ## PID-507-B8-A6.png
-hash: d48f9e087b301703
+hash: 3d279fbfad2a6214
 verdict: clean
 
 ## PID-507-B6-A4.png
-hash: 05c208c16eae8636
+hash: b72bc80593715a7e
 verdict: clean
 
 ## PID-507-B4-A2.png
@@ -183,7 +183,7 @@ hash: 09945bde83e4fb54
 verdict: clean
 
 ## PID-508-D8-C6.png
-hash: eb16d4bf0b2521bb
+hash: b9a3b583fbdc130b
 verdict: clean
 
 ## PID-508-D6-C4.png
@@ -195,11 +195,11 @@ hash: 6cf8eb24588d0fae
 verdict: clean
 
 ## PID-508-B8-A6.png
-hash: 6a5264e03bf6bc01
+hash: 1d302c46e48e5643
 verdict: clean
 
 ## PID-508-B6-A4.png
-hash: 8b74b583cfd65640
+hash: 3f88b99225cfae23
 verdict: clean
 
 ## PID-508-B4-A2.png

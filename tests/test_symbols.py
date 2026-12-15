@@ -37,6 +37,24 @@ def test_every_symbol_has_a_title_and_a_useful_desc():
         assert desc is not None and len(desc.text.split()) >= 12, f"{sid}: desc too thin"
 
 
+def test_a_check_valve_is_solid_on_its_outlet_half_and_no_block_valve_is():
+    # The swing check was an open bowtie with a short disc line and a faint arrow, hard to tell from a butterfly
+    # or a knife gate; the arrow was a drafting aid, safe to delete.
+    import xml.etree.ElementTree as ET
+
+    def parts(sid):
+        return list(ET.parse(symbols._path_for(sid)).getroot().iter())
+
+    def solid_outlet(sid):
+        return any(el.get("fill") == "currentColor" and el.get("d") == "M44,21 L44,43 L24,32 Z" for el in parts(sid))
+
+    for sid in ("valves/check", "valves/check-lift"):
+        assert solid_outlet(sid), sid
+        assert any(el.get("d") == "M27,8 L32,11 L27,14" for el in parts(sid)), sid      # the flow arrow
+        assert not any("pid-aid" in (el.get("class") or "") for el in parts(sid)), sid
+    assert not [sid for sid in symbols.catalog() if sid.startswith("valves/bodies/") and solid_outlet(sid)]
+
+
 def test_no_symbol_uses_a_transform():
     for sid in symbols.catalog():
         with open(symbols._path_for(sid), encoding="utf-8") as f:
