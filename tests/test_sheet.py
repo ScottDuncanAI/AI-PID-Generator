@@ -15,6 +15,7 @@ from pidgen import check_drawing, check_layout, cli, furniture
 from pidgen.model import PidModel, load
 from pidgen.profile import Profile
 from pidgen.sheet import SheetBuilder, _seg_cross, _side_normal
+from pidgen.templates import expand
 
 TK101 = EXAMPLES / "tk101" / "model.json"
 
@@ -204,6 +205,58 @@ def test_a_second_tap_on_a_nozzle_runs_its_lead_or_says_why_not(tag, drawn):
     text = b.build()
     assert (f'data-impulse="{tag}"' in text) == drawn
     assert any(f"second tap of {tag}" in x for x in b.issues) != drawn
+
+
+def _bonnets(text):
+    """Where the bonnet of each relief valve on the sheet points, as a unit vector: the symbol's 'up'."""
+    found = {}
+    for m in re.finditer(r'data-kind="psv"[^>]*data-tag="([^"]+)">\s*<g transform="matrix\(([^)]*)\)"', text):
+        a, b, c, d, _, _ = (float(v) for v in m.group(2).split(","))
+        found[m.group(1)] = (round(-c), round(-d))
+    return found
+
+
+@pytest.mark.parametrize("station", [False, True])
+def test_a_relief_valve_off_a_nozzle_facing_down_is_not_drawn_upside_down(station, tmp_path):
+    # Thermal relief off the bottom of a drum (as on the CT-601 exchangers): the inlet used to run straight
+    # down into the valve, which then hung from it with its bonnet down. One nozzle each side of the centre.
+    def psv(tag):
+        if station:
+            return {"use": "psv_station", "tag": tag, "set_pressure_barg": 5}
+        return {"kind": "psv", "tag": tag, "set_pressure_barg": 5}
+    d = {"project": "t", "title": "T-1 test", "fluids": [{"id": "W", "name": "Water", "phase": "liquid"}],
+         "equipment": [{"tag": "V-1", "kind": "vessel", "name": "Drum", "contents": "W", "at": [900, 700],
+                        "relief": "none: test",
+                        "nozzles": [{"id": f"R{k}", "service": "relief", "side": "down", "pos": pos, "size": 0.75}
+                                    for k, pos in ((1, 0.15), (2, 0.85))]}],
+         "lines": [{"seq": f"10{k}", "size": 0.75, "service": "P", "spec": "A1A", "fluid": "W",
+                    "from": f"V-1:R{k}", "to": "open:Drain hub", "items": [psv(f"PSV-{k}")],
+                    "layout": {"end": [None, 1300], "end_dir": "down"}} for k in (1, 2)]}
+    model = expand(PidModel.model_validate(d))
+    profile = Profile.load(model.profile)
+    b = SheetBuilder(model, profile)
+    svg = tmp_path / "sheet.svg"
+    b.save(svg)
+    # on its side, turned out from under the drum: bonnet left of the centre, right of it
+    assert _bonnets(svg.read_text(encoding="utf-8")) == {"PSV-1": (-1, 0), "PSV-2": (1, 0)}
+    assert b.issues == []
+    assert check_drawing.check(model, svg, profile) == []
+    assert check_layout.find(str(svg))[0] == []
+
+
+def test_layout_check_catches_a_relief_valve_upside_down(tmp_path):
+    from pidgen import symbols
+
+    def sheet(matrix):
+        svg = tmp_path / "psv.svg"
+        svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">'
+                       f'<g transform="matrix({matrix})">{symbols.place("valves/relief-psv")}</g></svg>',
+                       encoding="utf-8")
+        return [f for f in check_layout.find(str(svg))[0] if "upside down" in f]
+
+    assert not sheet("1,0,0,1,170,150")         # as drawn: upright
+    assert not sheet("0,1,-1,0,230,170")        # on its side, bonnet to the right
+    assert sheet("-1,0,0,-1,230,250")           # turned half round: bonnet down
 
 
 def test_null_layout_coordinate_lines_up_with_the_other_end(built):

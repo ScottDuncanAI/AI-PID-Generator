@@ -936,6 +936,17 @@ def find(svg_path, border=20.0):
         findings.append(f"control valve at ({at[0]:.0f},{at[1]:.0f}) has no visible stem - the actuator "
                         f"must be joined to the body by a drawn line")
 
+    # 16. a relief valve hanging from its inlet, bonnet down: no plant installs one so, and on the drawing it
+    #     reads as a valve that relieves into the vessel. Upright, or on its side, is how it is drawn.
+    for p in placed:
+        if p["id"] == "valves/relief-psv":
+            up = (-p["m"][2], -p["m"][3])            # where the symbol's top, the bonnet, points
+            if up[1] > 0.5 * math.hypot(*up):
+                b = p["box"]
+                findings.append(f"relief valve upside down at ({(b[0] + b[2]) / 2:.0f},{(b[1] + b[3]) / 2:.0f}) - "
+                                f"its bonnet points down; turn the inlet line so it stands upright or lies on "
+                                f"its side")
+
     # 13. straddling the edge of the drawing area: the equipment description strip above
     #     it and the notes and title column right of it. A balloon cut by that rule reads
     #     as belonging to neither.

@@ -15,73 +15,73 @@ Open every close-up below at full size and look for each of these:
 Then set its `verdict:` to `clean`, or to `defects:` and what is wrong. Fix defects in the model and build again; a close-up that changes goes back to `pending`. `python -m pidgen signoff <out>` must pass before the set is delivered.
 
 ## PID-601-D8-C6.png
-hash: cb14d6da334174b3
+hash: a34e140135eda920
 verdict: clean
 
 ## PID-601-D6-C4.png
-hash: 7e24b52580e62b88
+hash: fba104dd6d34c365
 verdict: clean
 
 ## PID-601-D4-C2.png
-hash: 17fe626173de24a1
+hash: aff46ccbd6a9a3a3
 verdict: clean
 
 ## PID-601-B8-A6.png
-hash: 77c5c2ceeed8f34f
+hash: 4b6de3f818701e56
 verdict: clean
 
 ## PID-601-B6-A4.png
-hash: 8fd489650be7990f
+hash: 278e25879777b10b
 verdict: clean
 
 ## PID-601-B4-A2.png
-hash: 11240638a8486da4
+hash: e7f1853663ddb150
 verdict: clean
 
 ## PID-602-D8-C6.png
-hash: 5ddde1602917fdee
+hash: ec662035b4bb5538
 verdict: clean
 
 ## PID-602-D6-C4.png
-hash: e5b805a5a5aae449
+hash: 22ac73afdf024ffb
 verdict: clean
 
 ## PID-602-D4-C2.png
-hash: a2ad07a3683310e6
+hash: 966bb088480f8706
 verdict: clean
 
 ## PID-602-B8-A6.png
-hash: 172e19bf34ac92e6
+hash: 2a4c7163c538cc02
 verdict: clean
 
 ## PID-602-B6-A4.png
-hash: da768f4b524a15dc
+hash: 73132f044434e83e
 verdict: clean
 
 ## PID-602-B4-A2.png
-hash: d56a435774824144
+hash: a333db7ffe1ecfe5
 verdict: clean
 
 ## PID-603-D8-C6.png
-hash: 8ae361fe13d74b4d
+hash: 44a37baa35b773d4
 verdict: clean
 
 ## PID-603-D6-C4.png
-hash: ec7a43cf0e090979
+hash: aa7c301843cb1566
 verdict: clean
 
 ## PID-603-D4-C2.png
-hash: bdf308f9f862a88c
+hash: c39043556ef091e6
 verdict: clean
 
 ## PID-603-B8-A6.png
-hash: 311179a5e8cbc963
+hash: 6a94b2099c52f75b
 verdict: clean
 
 ## PID-603-B6-A4.png
-hash: 9c8ec2e456aebc75
+hash: 0fb36f3813681af8
 verdict: clean
 
 ## PID-603-B4-A2.png
-hash: 449fa775e40e0290
+hash: 66b00f3c141bdd3f
 verdict: clean

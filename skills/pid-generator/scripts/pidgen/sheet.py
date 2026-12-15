@@ -542,11 +542,30 @@ class SheetBuilder:
         f1 = VEC[a.dir]
         L1 = ln.layout.pin.get(ln.items[psv_i].tag or "", 0) or \
             (END_MARGIN + sum(SPAN.get(it.kind, 48) + MIN_GAP for it in before) + 20)
-        inlet = (a[0] + f1[0] * L1, a[1] + f1[1] * L1)
         sid = "valves/relief-psv"
-        # Rotation taking the symbol's inlet travel (0,-1) onto f1.
-        s_, c_ = f1[0], -f1[1]
-        xf = Xf((c_, s_, -s_, c_), symbols.anchor(sid, "inlet"), inlet)
+        leg1 = [(a[0], a[1])]
+        if a.dir == "down":
+            # A relief valve stands on its inlet or lies on its side; it never hangs from it. Off a nozzle that
+            # faces down, the inlet line drops (past any items before the valve), turns out from under the
+            # equipment, and the valve lies on its side with its outlet towards the discharge.
+            run = 30.0
+            # As much straight pipe for the items as the straight inlet would have had, with a corner to keep clear
+            if ln.layout.pin.get(ln.items[psv_i].tag or ""):
+                drop = max(L1 - run, 30.0)
+            else:
+                drop = L1 + CORNER_MARGIN - 24 if before else 40.0
+            box = self.eq_box.get(ln.from_.split(":", 1)[0])
+            f1 = VEC["left" if box and a[0] < (box[0] + box[2]) / 2 else "right"]
+            corner = (a[0], a[1] + drop)
+            leg1.append(corner)
+            inlet = (corner[0] + f1[0] * run, corner[1])
+            o = VEC["down" if b[1] >= corner[1] else "up"]
+            xf = _xf_for((1.0, 0.0), (0.0, -1.0), o, f1, symbols.anchor(sid, "inlet"), inlet)
+        else:
+            inlet = (a[0] + f1[0] * L1, a[1] + f1[1] * L1)
+            # Rotation taking the symbol's inlet travel (0,-1) onto f1.
+            s_, c_ = f1[0], -f1[1]
+            xf = Xf((c_, s_, -s_, c_), symbols.anchor(sid, "inlet"), inlet)
         out = xf(symbols.anchor(sid, "outlet"))
         odir = _dir_of(xf.vec((1.0, 0.0)))
         self._psv_xf = (ln.seq, xf)
@@ -558,7 +577,7 @@ class SheetBuilder:
             corner = (out[0] + v[0] * 30, out[1] + v[1] * 30)
             b = symbols.Port(end[0] if end[0] is not None else corner[0],
                              end[1] if end[1] is not None else corner[1], b.dir, b.name)
-        leg1 = [(a[0], a[1]), inlet]
+        leg1.append(inlet)
         leg2 = PID._route_points(symbols.Port(out[0], out[1], odir, "psv"), b, ln.layout.via, stub=30)
         return [leg1, leg2]
 
@@ -1067,6 +1086,11 @@ class SheetBuilder:
                     h = max(h, 30.0)
                 bx0, by0 = pl.point[0] - h, pl.point[1] - h
                 bx1, by1 = pl.point[0] + h, pl.point[1] + h
+                if "xf" in pl.ports and abs(pl.ports["xf"].vec((0.0, -1.0))[1]) < 0.5:
+                    # A relief valve on its side reaches from its inlet to its bonnet, along the inlet line.
+                    q = [pl.ports["xf"](c) for c in ((15, 16), (46, 16), (15, 70), (46, 70))]
+                    bx0, by0 = min(x for x, _ in q), min(y for _, y in q)
+                    bx1, by1 = max(x for x, _ in q), max(y for _, y in q)
                 # A bleed, drain or vent valve, a tap or a sample point hangs off the line on its usual
                 # side (see _branch_dir): its symbol reaches well beyond the point it sits at.
                 if not pl.item.in_path:
@@ -1169,6 +1193,18 @@ class SheetBuilder:
         def box(x, y):
             return (x - 2, y - 12, x + w + 2, y + 15 * (len(lines) - 1) + 4)
         x, y = top[0] + 34, top[1] - 4
+        if xf.vec((0.0, -1.0))[0] < -0.5:
+            # Lying on its side with the bonnet to the left (off a nozzle that faces down): the tag goes left
+            # of the bonnet, else beside the spring on the side away from the discharge, else on the
+            # discharge side, left of the outlet; the first that is free.
+            out = xf(symbols.anchor("valves/relief-psv", "outlet"))
+            # (clear of the symbol's frame, which reaches 16 past the bonnet and 26 either side of the stem)
+            away, near = top[1] - 48, top[1] + 41          # above and below the spring
+            if xf.vec((1.0, 0.0))[1] < 0:                   # the discharge rises
+                away, near = near, away
+            spots = [(top[0] - 22 - w, top[1] + 4), (top[0] - 4, away), (out[0] - 10 - w, near)]
+            x, y = next((s for s in spots if self._text_clear(box(*s)) and self._symbols_clear(box(*s), skip=pl)
+                         and not any(_boxes_meet(box(*s), b) for b in self.label_boxes)), spots[0])
         ov = xf.vec((1.0, 0.0))
         def on_own_items(b):
             # A reducer or valve on the PSV's own discharge leg, just past the outlet.
