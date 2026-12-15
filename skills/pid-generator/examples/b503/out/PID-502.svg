@@ -140,7 +140,7 @@
 <g data-line="5208" data-role="pipe" data-start="956.0,1174.3" data-end="956.0,1043.5">
 <path data-leg="0" d="M 956,1174.35 L 620,1174.35 L 620,1043.51 L 956,1043.51" fill="none" stroke="#000000" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#aGreen)"/>
 </g>
-<text x="773.2" y="1068.0" font-size="12.5" fill="#000000" text-anchor="middle" data-line-label="5208">2"-BFW-5208-A3A</text>
+<text x="727.6" y="1068.0" font-size="12.5" fill="#000000" text-anchor="middle" data-line-label="5208">2"-BFW-5208-A3A</text>
 <g data-line="5210" data-role="pipe" data-start="1338.0,1288.0" data-end="2155.8,1881.7">
 <path data-leg="0" d="M 1338,1288 L 1338,2030 L 1850,2030 L 1850,1881.7 L 2155.8,1881.7" fill="none" stroke="#000000" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#aGreen)"/>
 </g>
@@ -404,19 +404,19 @@
 <text x="676.0" y="1293.3" font-size="12.5" fill="#000000" text-anchor="middle" data-inside="1">511</text>
 </g>
 </g>
-<g data-line="5208" data-item="4" data-kind="valve" data-s="523.8" data-leg="0" data-at="677.0,1043.5">
-<line x1="677.0" y1="1043.5" x2="677.0" y2="1065.5" stroke="#000000" stroke-width="1.6"/>
-<g transform="matrix(0,0.8,-0.8,0,702.60,1062.31)" data-symbol-role="side-valve"><g transform="translate(0,0)" data-symbol="valves/bodies/ball"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+<g data-line="5208" data-item="4" data-kind="valve" data-s="661.1" data-leg="0" data-at="814.2,1043.5">
+<line x1="814.2" y1="1043.5" x2="814.2" y2="1021.5" stroke="#000000" stroke-width="1.6"/>
+<g transform="matrix(0,-0.8,-0.8,-0,839.85,1024.71)" data-symbol-role="side-valve"><g transform="translate(0,0)" data-symbol="valves/bodies/ball"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <circle xmlns="http://www.w3.org/2000/svg" cx="24" cy="32" r="6" class="pid-bg" fill="#ffffff" />
 </g></g></g>
-<line x1="677.0" y1="1097.5" x2="677.0" y2="1103.9" stroke="#000000" stroke-width="1.6"/>
-<g transform="matrix(0,0.8,-0.8,0,702.60,1100.71)" data-closure="cap"><g transform="translate(0,0)" data-symbol="fittings/cap"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><line xmlns="http://www.w3.org/2000/svg" x1="4" y1="32" x2="9" y2="32" />
+<line x1="814.2" y1="989.5" x2="814.2" y2="983.1" stroke="#000000" stroke-width="1.6"/>
+<g transform="matrix(0,-0.8,-0.8,-0,839.85,986.31)" data-closure="cap"><g transform="translate(0,0)" data-symbol="fittings/cap"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><line xmlns="http://www.w3.org/2000/svg" x1="4" y1="32" x2="9" y2="32" />
   <path xmlns="http://www.w3.org/2000/svg" d="M9,26 A6,6 0 0 1 9,38 Z" fill="currentColor" stroke="none" />
 </g></g></g>
 </g>
-<g data-line="5208" data-item="5" data-kind="valve" data-s="723.2" data-leg="0" data-at="876.4,1043.5">
-<g transform="matrix(1,0,0,1,852.39,1011.51)"><g transform="translate(0,0)" data-symbol="valves/bodies/gate"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
+<g data-line="5208" data-item="5" data-kind="valve" data-s="712.8" data-leg="0" data-at="865.9,1043.5">
+<g transform="matrix(1,0,0,1,841.93,1011.51)"><g transform="translate(0,0)" data-symbol="valves/bodies/gate"><g color="#000000" fill="none" stroke="currentColor" stroke-width="1.6"><path xmlns="http://www.w3.org/2000/svg" d="M4,21 L4,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
 </g></g></g>
 </g>
@@ -582,7 +582,7 @@
   <path xmlns="http://www.w3.org/2000/svg" d="M44,21 L44,43 L24,32 Z" class="pid-bg" fill="#ffffff" />
   <circle xmlns="http://www.w3.org/2000/svg" cx="24" cy="32" r="5" fill="currentColor" stroke="none" />
 </g></g></g>
-<text x="697.0" y="955.0" font-size="11" font-weight="normal" fill="#000000" text-anchor="middle">NC</text>
+<text x="653.0" y="1023.8" font-size="11" font-weight="normal" fill="#000000" text-anchor="middle">NC</text>
 </g>
 <g data-equipment-item="D-502:N9" data-item="0" data-kind="tap" data-tag="PT-510" data-at="956.0,797.7">
 <line x1="956.0" y1="797.7" x2="934.0" y2="797.7" stroke="#000000" stroke-width="1.6"/>

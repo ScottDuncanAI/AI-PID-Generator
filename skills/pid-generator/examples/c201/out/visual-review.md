@@ -31,7 +31,7 @@ hash: a8a8af6d80259b08
 verdict: clean
 
 ## PID-101-B6-A4.png
-hash: 6529eeab2a560054
+hash: d323a26f5af466f6
 verdict: clean
 
 ## PID-101-B4-A2.png

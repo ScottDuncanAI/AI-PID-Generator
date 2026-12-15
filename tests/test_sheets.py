@@ -5,6 +5,7 @@ on any sheet and in the set check. The seeded-error tests then prove that
 check_set catches each kind of fault that only shows up across sheets.
 """
 
+import json
 import re
 
 import pytest
@@ -176,23 +177,28 @@ def _bridle_vent(svg):
     return float(g.group(1)), float(g.group(2))
 
 
-def test_bridle_vent_is_turned_away_from_the_feed_line(built):
-    """The vent on the bridle's top leg would point up into the LPG feed line just above it. The
-    builder turns it down into the clear space inside the bridle, and every sheet is overlap-free."""
+def test_bridle_vent_points_up_clear_of_the_feed_line(built):
+    """A vent turned down reads as a drain, so the bridle's top leg sits low enough under the LPG feed
+    line for its vent to point up, and every sheet is overlap-free."""
     _, _, _, files = built
     y_line, y_tip = _bridle_vent(files["P&ID-101"])
-    assert y_tip > y_line
+    assert y_tip < y_line
     for number, svg in files.items():
         assert check_layout.find(str(svg))[0] == [], number
 
 
 def test_layout_check_catches_a_branch_on_another_line(tmp_path, monkeypatch):
-    """With the builder's avoidance switched off, the vent lands on the feed line, and the layout
-    check must say so: the check does not rely on the builder getting it right."""
+    """With the bridle's top leg close under the feed line and the builder's avoidance switched off,
+    the vent lands on the feed line, and the layout check must say so: the check does not rely on
+    the builder getting it right."""
     from pidgen.sheet import SheetBuilder
 
+    d = json.loads(C201.read_text(encoding="utf-8"))
+    next(a for a in d["assemblies"] if a["use"] == "level_bridle")["top_pos"] = 0.62
+    model = tmp_path / "model.json"
+    model.write_text(json.dumps(d), encoding="utf-8")
     monkeypatch.setattr(SheetBuilder, "_branch_clear", lambda self, *a, **k: True)
-    cli.build(str(C201), tmp_path, render=False)
+    cli.build(str(model), tmp_path, render=False)
     svg = tmp_path / "PID-101.svg"
     y_line, y_tip = _bridle_vent(svg)
     assert y_tip < y_line

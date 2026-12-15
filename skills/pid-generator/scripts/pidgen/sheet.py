@@ -1248,9 +1248,11 @@ class SheetBuilder:
 
     def _branch_dir(self, pl: Placed, ln: Line):
         """The way a side branch points. The default is up (or left) for vents, taps and roots, down (or
-        right) for drains, bleeds and test connections. A branch that would land on another line is turned
-        the other way when that side is clear; a drain is never turned upwards, because a drain drawn
-        pointing up reads as a vent. layout.branch overrules all of this for one item."""
+        right) for drains, bleeds and test connections; on a horizontal run a vent points up and a drain down
+        even when the line's layout flips its branches. A branch that would land on another line is turned
+        the other way when that side is clear; a drain is never turned, nor a vent turned downwards, because
+        a drain drawn pointing up reads as a vent and a vent pointing down as a drain. layout.branch
+        overrules all of this for one item."""
         it = pl.item
         key = next((k for k in (it.id, it.tag) if k and k in ln.layout.branch), None)
         if key:
@@ -1260,10 +1262,13 @@ class SheetBuilder:
             self.issue(f"line {ln.seq}: layout.branch for {key} points along the run; it must point across it",
                        pl.point)
         b = (-pl.n[0], -pl.n[1]) if it.role in ("drain", "bleed", "test") else pl.n
+        if it.role in ("vent", "drain") and abs(b[1]) > 0.5 and (b[1] > 0) != (it.role == "drain"):
+            b = (-b[0], -b[1])
         if self._branch_clear(pl.point, b, ln.seq, it):
             return b
         other = (-b[0], -b[1])
-        if it.role != "drain" and self._branch_clear(pl.point, other, ln.seq, it):
+        turnable = it.role != "drain" and not (it.role == "vent" and other[1] > 0.5)
+        if turnable and self._branch_clear(pl.point, other, ln.seq, it):
             return other
         what = it.tag or f"{it.role or it.kind} {it.kind if it.role else ''}".strip()
         self.issue(f"line {ln.seq}: the {what} branch has no clear side - another line is in the way; move it "

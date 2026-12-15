@@ -350,6 +350,48 @@ def test_a_vessel_tag_sits_on_the_shell(tmp_path, box):
     assert size == 11 or len("TK-101") * size * 0.6 <= sx1 - sx0 - 12 + 0.5
 
 
+def _vents_and_drains(lines, assemblies=()):
+    d = {"project": "t", "title": "t", "fluids": [{"id": "W", "name": "Water", "phase": "liquid"}],
+         "profile": "isa-ansi-d", "instruments": [{"tag": "LT-1", "location": "field"}], "lines": lines,
+         "assemblies": list(assemblies),
+         "equipment": [{"tag": "V-1", "kind": "vessel", "name": "Drum", "at": [900, 700], "contents": "W",
+                        "nozzles": [{"id": "N1", "service": "inlet", "side": "up"},
+                                    {"id": "N2", "service": "outlet", "side": "down"},
+                                    {"id": "N3", "service": "inlet", "side": "right", "pos": 0.1}]}]}
+    model = expand(PidModel.model_validate(d))
+    b = SheetBuilder(model, Profile.load(model.profile))
+    b.build()
+    return {pl.item.role: b.side_dir[id(pl)] for pls in b.placed.values() for pl in pls
+            if pl.item.role in ("vent", "drain") and abs(pl.f[1]) < 0.5}, b.issues
+
+
+@pytest.mark.parametrize("flip", [None, "horizontal", True])
+def test_a_vent_points_up_and_a_drain_down_on_a_flipped_line(flip):
+    # Flipping a line's branches turned its vent down and its drain up, so each read as the other.
+    layout = {"start": [1300, 400], "end": [2100, 400], **({"flip": flip} if flip else {})}
+    dirs, _ = _vents_and_drains([{"seq": "102", "size": 2, "service": "PW", "spec": "A1A", "fluid": "W",
+                                  "from": "bl:In", "to": "bl:Out", "layout": layout,
+                                  "items": [{"kind": "valve", "role": "drain"}, {"kind": "valve", "role": "vent"}]}])
+    assert dirs["vent"][1] == -1 and dirs["drain"][1] == 1
+
+
+@pytest.mark.parametrize("flip", [None, "horizontal", True])
+def test_the_vent_on_a_level_bridle_never_points_down(flip):
+    # The vent on the top run of a bridle pointed down when the bridle's layout was flipped, or when a line
+    # ran above it. With no room above, it stays up and the builder says so.
+    br = {"use": "level_bridle", "equipment": "V-1", "side": "right", "top": "L1", "bottom": "L2",
+          "top_pos": 0.2, "lt": "LT-1", "lg": "LG-1", "spec": "A1A", "service": "PW", "seq": "110"}
+    if flip:
+        br["layout"] = {"start_dir": "right", "end_dir": "left", "flip": flip}
+    line = {"size": 2, "service": "PW", "spec": "A1A", "fluid": "W"}
+    dirs, issues = _vents_and_drains([{"seq": "101", **line, "from": "bl:Feed", "to": "V-1:N1"},
+                                      {"seq": "102", **line, "from": "V-1:N2", "to": "bl:Out"},
+                                      {"seq": "103", **line, "from": "bl:Return", "to": "V-1:N3"}], [br])
+    assert dirs["vent"][1] == -1
+    if not flip:
+        assert any("no clear side" in i for i in issues)   # line 103 runs just above the vent
+
+
 def test_null_layout_coordinate_lines_up_with_the_other_end(built):
     model, _, b, _ = built
     leg = b.legs["2001"][0]
